@@ -221,7 +221,7 @@
 
       <div class="mt-6 pt-4 border-t border-zinc-800 flex items-center justify-between text-[11px] font-mono text-zinc-500">
         <span id="auth-status">กำลังเชื่อมต่อเซิร์ฟเวอร์...</span>
-        <span id="lobby-version-badge" class="text-purple-400 font-bold">v1.1.0 // CLASSIFIED</span>
+        <span id="lobby-version-badge" class="text-purple-400 font-bold">v2.0.1 // CLASSIFIED</span>
       </div>
     </div>
   </section>
@@ -251,7 +251,7 @@
             class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 transition">
             🔊 SFX
           </button>
-          <span id="hdr-version-badge" class="font-mono text-[10px] px-2 py-1 rounded-full bg-purple-950/60 border border-purple-800 text-purple-300 hidden sm:inline">v2.0.0</span>
+          <span id="hdr-version-badge" class="font-mono text-[10px] px-2 py-1 rounded-full bg-purple-950/60 border border-purple-800 text-purple-300 hidden sm:inline">v2.0.1</span>
           <span id="hdr-conn-status" class="font-mono text-[10px] px-2 py-1 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-400">● CONNECTING</span>
           <span id="hdr-player-name" class="text-zinc-300 font-medium hidden sm:inline">---</span>
           <button id="btn-leave-room" class="font-mono text-xs px-3 py-1.5 rounded-lg border border-zinc-700 hover:border-red-500 hover:text-red-400 text-zinc-300 transition">
@@ -647,7 +647,7 @@
               <div class="bg-zinc-950/80 border border-purple-900/60 rounded-xl p-4 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <h3 class="font-mono text-xs font-bold text-purple-400 uppercase tracking-wider">ระบบอัปเดตเว็บ (LIVE UPDATE)</h3>
-                  <span id="admin-current-ver" class="font-mono text-[11px] px-2 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-800">เวอร์ชันปัจจุบัน: v1.1.0</span>
+                  <span id="admin-current-ver" class="font-mono text-[11px] px-2 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-800">เวอร์ชันปัจจุบัน: v2.0.1</span>
                 </div>
                 <div class="flex flex-col sm:flex-row gap-2">
                   <input id="input-update-ping-note" type="text" placeholder="ข้อความแจ้งเพื่อน (ไม่บังคับ) เช่น แก้บั๊กปุ่มทอยเต๋าแล้ว"
@@ -674,6 +674,16 @@
                   <h2 class="text-lg font-extrabold text-[#f4f4f0]">แผ่นข้อมูลผู้ปัดเป่า (CHARACTER SHEET)</h2>
                 </div>
                 <div class="flex items-center gap-2">
+                  <button id="btn-export-json" type="button" class="text-xs font-mono px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 transition">
+                    Export JSON
+                  </button>
+                  <label class="text-xs font-mono px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 cursor-pointer transition">
+                    Import JSON
+                    <input id="input-import-json" type="file" accept=".json" class="hidden" />
+                  </label>
+                </div>
+              </div>
+
               <div class="grid grid-cols-2 sm:grid-cols-6 gap-3 items-start">
                 <!-- Exorcist ID Avatar -->
                 <div class="col-span-2 sm:col-span-1 flex sm:flex-col items-center gap-2">
@@ -947,8 +957,8 @@
 
     // ==========================================
     // เปลี่ยนเลขเวอร์ชันตรงนี้ทุกครั้งที่อัปเดตไฟล์ใหม่
-    const APP_VERSION = "2.0.0";
-    const APP_UPDATE_NOTE = "อัปเกรดใหญ่ v2.0: คลังพลัง/บาปครบชุด, ร้าน CASTLE, กระดานเบาะแส, ยิงภาพ Handout, ฉากปะทะ, เช็กลิสต์ XP และเสียง SFX";
+    const APP_VERSION = "2.0.1";
+    const APP_UPDATE_NOTE = "ปรับปรุงระบบเชื่อมต่อ Firebase RTDB ให้เริ่มทำงานทันทีตั้งแต่โหลดหน้าเว็บ";
     // ==========================================
     const PAGE_LOADED_AT = Date.now();
     const SESSION_STORAGE_KEY = "cain_vtt_session";
@@ -1655,6 +1665,13 @@
       { id: 'shop_room', cat: 'สวัสดิการ CASTLE', name: 'ห้องส่วนตัว (CAT 3+ / +1 Max Stress)', cost: 8, kp: 0, desc: 'สิทธิพิเศษห้องพักส่วนตัว' }
     ];
 
+    const DEFAULT_KIT = [
+      { id: 'k_uni', name: 'เครื่องแบบมาตรฐาน, ปลอกคอ, รองเท้า, เข็มกลัด', kp: 0, used: true },
+      { id: 'k_note', name: 'สมุดโน้ตและปากกา', kp: 1, used: false },
+      { id: 'k_match', name: 'สมุดไม้ขีด (20 ก้าน), ผ้าเช็ดหน้าสะอาด', kp: 1, used: false },
+      { id: 'k_wpn', name: 'อาวุธประจำกาย (ปืน CAT 0 + กระสุน + อาวุธประชิด)', kp: 2, used: false }
+    ];
+
     /* =====================================================================
      * 4. UI HELPERS (TOAST, MODAL, CONNECTION STATUS BADGE)
      * ===================================================================== */
@@ -1741,6 +1758,7 @@
      * 5. INITIALIZE FIREBASE REALTIME DATABASE
      * ===================================================================== */
     function initFirebase() {
+      if (db) return;
       // อัปเดตป้ายเลขเวอร์ชันบนหน้าจอ
       const lobbyVer = document.getElementById('lobby-version-badge');
       const hdrVer = document.getElementById('hdr-version-badge');
@@ -1779,6 +1797,9 @@
         updateConnBadge('err', 'ERROR // ' + err.message);
       }
     }
+
+    // เริ่มเชื่อมต่อ Firebase ทันที ไม่ต้องรอการผูกปุ่มทั้งหมดด้านล่างเสร็จก่อน
+    initFirebase();
 
     /* =====================================================================
      * LIVE AUTO-UPDATE + CACHE-BUSTING + AUTO-REJOIN
@@ -1915,8 +1936,9 @@
      * ===================================================================== */
     document.getElementById('lobby-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!db) initFirebase();
       if (!db) {
-        showToast('ยังไม่สามารถเชื่อมต่อ Firebase Realtime Database ได้', 'danger');
+        showToast('ยังไม่สามารถเชื่อมต่อ Firebase Realtime Database ได้ กรุณาตรวจสอบอินเทอร์เน็ตหรือรันผ่านเว็บ/Live Server', 'danger');
         return;
       }
       const roomCode = document.getElementById('input-room-code').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
@@ -2505,6 +2527,38 @@
       SFX.click();
     };
 
+    // Admin Tension Full -> Reset Tension & Pressure +1
+    document.getElementById('btn-tension-full').onclick = async () => {
+      if (state.role !== 'admin' || !state.roomData) return;
+      const newPressure = Math.min(6, Number(state.roomData.pressure || 0) + 1);
+      await updateRoomField({ tension: 0, pressure: newPressure });
+      await pushLog({
+        title: '⚠ TENSION FULL → PRESSURE +1',
+        detail: `รีเซ็ต Tension เป็น 0/3 และเพิ่ม Pressure เป็น ${newPressure}/6 (Admin เลือกใช้ Tension Move 1 อย่าง)`
+      });
+      SFX.alert();
+      showToast(`Pressure เพิ่มเป็น ${newPressure}/6 แล้ว`, 'danger');
+    };
+
+    // Trauma Counter (1d3 slashes on Execution + reduce Stress)
+    async function triggerTraumaCounter(tr) {
+      if (!state.roomData) return;
+      const roll = Math.ceil(Math.random() * 3);
+      const r = state.roomData;
+      const execMax = 6 + Number(r.pressure || 0) + Number(r.sin?.cat || 1);
+      const nextExec = Math.min(execMax, Number(r.executionSlashes || 0) + roll);
+      const updatedTraumas = (r.traumas || []).map(item =>
+        item.id === tr.id ? { ...item, used: true } : item
+      );
+      await updateRoomField({ executionSlashes: nextExec, traumas: updatedTraumas });
+      await pushLog({
+        title: `⚡ TRAUMA COUNTER (1d3 = ${roll})`,
+        detail: `เปิดโปงบาดแผล "${tr.question}" → ลด Stress ที่เป้าหมายทุกคนได้รับลง ${roll} หน่วย และฟัน Execution Talisman ทันที +${roll} ขีด (${nextExec}/${execMax})`
+      });
+      SFX.slash();
+      showToast(`ตอบโต้ด้วย Trauma สำเร็จ! (+${roll} ขีด Execution)`, 'success');
+    }
+
     // Admin Add Custom Talisman
     document.getElementById('btn-add-talisman').onclick = () => {
       openModal({
@@ -2955,6 +3009,7 @@
       setIfNotFocused('sh-agenda-notes', s.agendaNotes || '');
       setIfNotFocused('sh-blasphemy-notes', s.blasphemyNotes || '');
       document.getElementById('sh-weapon-cat-badge').textContent = `อาวุธประจำกาย: CAT ${s.weaponCat || 0}`;
+      const psyche = Math.ceil(Number(s.cat || 1) / 2);
       document.getElementById('sh-psyche-val').textContent = `PSYCHE: ${psyche}D`;
 
       // Stress & Injuries
@@ -3409,6 +3464,18 @@
       saveMySheetNow();
     };
 
+    document.getElementById('btn-add-kit').onclick = () => {
+      const nameInp = document.getElementById('input-kit-name');
+      const kpInp = document.getElementById('input-kit-kp');
+      const name = nameInp.value.trim();
+      const kp = Math.max(0, Math.min(5, Number(kpInp.value || 1)));
+      if (!name || !state.mySheet) return;
+      state.mySheet.kitItems = [...(state.mySheet.kitItems || []), { id: 'k_' + Date.now(), name, kp, used: false }];
+      nameInp.value = '';
+      kpInp.value = '1';
+      saveMySheetNow();
+    };
+
     // Random Sin Mark (1d6 Part + 1d6 Ability)
     document.getElementById('btn-roll-sinmark').onclick = async () => {
       if (!state.mySheet) return;
@@ -3833,9 +3900,6 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
-
-    // Boot
-    initFirebase();
   </script>
 </body>
 </html>
