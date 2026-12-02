@@ -132,6 +132,27 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- FULLSCREEN HANDOUT / SIN ART OVERLAY                                  -->
+  <!-- ===================================================================== -->
+  <div id="handout-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-md p-4">
+    <div class="bg-[#141418] border-2 border-purple-700/80 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-zinc-800 bg-zinc-950">
+        <div>
+          <span class="font-mono text-[10px] text-red-400 uppercase tracking-widest">CASTLE // VISUAL HANDOUT</span>
+          <h3 id="handout-title" class="text-base font-extrabold text-white">ภาพประกอบภารกิจ</h3>
+        </div>
+        <button id="btn-close-handout" type="button" class="font-mono text-xs px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-red-700 text-white transition">ปิด [ESC]</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1 flex flex-col items-center gap-3">
+        <img id="handout-img" src="" alt="Handout"
+          onerror="this.src='https://placehold.co/800x450/141418/a855f7?text=IMAGE+LOAD+FAILED'"
+          class="max-h-[65vh] w-auto max-w-full rounded-xl border border-zinc-700 object-contain shadow-lg" />
+        <p id="handout-caption" class="text-sm text-zinc-300 text-center max-w-2xl leading-relaxed"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- 1. PRIVATE LOBBY SCREEN                                               -->
   <!-- ===================================================================== -->
   <section id="lobby-screen" class="min-h-screen flex items-center justify-center p-4">
@@ -223,7 +244,14 @@
         </div>
 
         <div class="flex items-center gap-2 text-xs">
-          <span id="hdr-version-badge" class="font-mono text-[10px] px-2 py-1 rounded-full bg-purple-950/60 border border-purple-800 text-purple-300 hidden sm:inline">v1.1.0</span>
+          <button id="btn-view-handout" type="button" class="hidden font-mono text-[11px] px-2.5 py-1 rounded-lg bg-purple-950 hover:bg-purple-800 border border-purple-600 text-purple-200 transition">
+            🖼 ดูภาพล่าสุด
+          </button>
+          <button id="btn-sfx-toggle" type="button" title="เปิด/ปิดเสียงเอฟเฟกต์"
+            class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 transition">
+            🔊 SFX
+          </button>
+          <span id="hdr-version-badge" class="font-mono text-[10px] px-2 py-1 rounded-full bg-purple-950/60 border border-purple-800 text-purple-300 hidden sm:inline">v2.0.0</span>
           <span id="hdr-conn-status" class="font-mono text-[10px] px-2 py-1 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-400">● CONNECTING</span>
           <span id="hdr-player-name" class="text-zinc-300 font-medium hidden sm:inline">---</span>
           <button id="btn-leave-room" class="font-mono text-xs px-3 py-1.5 rounded-lg border border-zinc-700 hover:border-red-500 hover:text-red-400 text-zinc-300 transition">
@@ -356,10 +384,44 @@
           </div>
         </div>
 
+        <!-- SHARED INVESTIGATION / CLUE BOARD -->
+        <div class="bg-zinc-950/70 border border-zinc-800 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-mono text-xs font-bold uppercase tracking-wider text-emerald-400">INVESTIGATION BOARD // กระดานเบาะแส &amp; สถานที่ (ช่วยกันจดได้ทุกคน)</h3>
+            </div>
+            <button id="btn-add-clue" type="button" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-emerald-950/70 hover:bg-emerald-800 border border-emerald-700 text-emerald-200 transition">
+              + แปะเบาะแส / NPC / สถานที่
+            </button>
+          </div>
+          <div id="clues-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
+            <div class="italic text-zinc-600 col-span-full">ยังไม่มีเบาะแสที่บันทึกไว้</div>
+          </div>
+        </div>
+
+        <!-- CONFLICT ROUND TRACKER BAR -->
+        <div id="conflict-bar" class="bg-zinc-950/90 border border-zinc-800 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span id="conflict-status-badge" class="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700">
+              🕊 INVESTIGATION MODE
+            </span>
+            <span id="conflict-round-text" class="hidden font-mono text-xs font-extrabold text-red-400">ROUND 1</span>
+            <span id="conflict-hint" class="hidden text-[11px] text-zinc-400 hidden sm:inline">• ฉากปะทะ: เสี่ยงเสมอ &amp; Tension ไม่เพิ่ม</span>
+          </div>
+          <div class="admin-only hidden flex items-center gap-2">
+            <button id="btn-toggle-conflict" type="button" class="text-xs font-mono px-3 py-1 rounded-lg bg-red-950/70 hover:bg-red-800 border border-red-700 text-red-200 transition">
+              ⚔ เปิดฉากปะทะ (Conflict)
+            </button>
+            <button id="btn-next-round" type="button" class="hidden text-xs font-mono px-3 py-1 rounded-lg bg-purple-700 hover:bg-purple-600 text-white font-bold transition">
+              รอบถัดไป (Next Round) →
+            </button>
+          </div>
+        </div>
+
         <!-- PARTY ROSTER BAR -->
         <div class="pt-2 border-t border-zinc-800">
           <div class="flex items-center justify-between mb-2">
-            <span class="font-mono text-[11px] uppercase tracking-widest text-zinc-400">PARTY ROSTER // ผู้ปัดเป่าในห้อง</span>
+            <span class="font-mono text-[11px] uppercase tracking-widest text-zinc-400">PARTY ROSTER // ผู้ปัดเป่าในห้อง <span class="admin-only hidden text-red-400">(Admin คลิกการ์ดเพื่อส่อง/แก้สถานะเพื่อนได้)</span></span>
             <span id="roster-count" class="font-mono text-[11px] text-zinc-500">0 คน</span>
           </div>
           <div id="party-roster" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
@@ -445,7 +507,7 @@
             </button>
 
             <!-- Quick Roll Buttons -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-2 gap-2 pt-2 border-t border-zinc-800">
+            <div class="grid grid-cols-2 sm:grid-cols-5 xl:grid-cols-2 gap-2 pt-2 border-t border-zinc-800">
               <button type="button" id="btn-quick-1d3" class="text-xs font-mono py-2 px-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 transition">
                 ทอย 1d3
               </button>
@@ -455,8 +517,11 @@
               <button type="button" id="btn-quick-fate" class="text-xs font-mono py-2 px-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-amber-300 transition">
                 Fate (1d6)
               </button>
-              <button type="button" id="btn-quick-resist" class="text-xs font-mono py-2 px-2 rounded-lg bg-red-950/60 hover:bg-red-900/70 border border-red-800 text-red-300 transition">
-                Sin Resist
+              <button type="button" id="btn-quick-defend" class="text-xs font-mono py-2 px-2 rounded-lg bg-sky-950/60 hover:bg-sky-900/70 border border-sky-700 text-sky-200 transition">
+                🛡 Defend (1d6)
+              </button>
+              <button type="button" id="btn-quick-resist" class="col-span-2 sm:col-span-1 xl:col-span-2 text-xs font-mono py-2 px-2 rounded-lg bg-red-950/60 hover:bg-red-900/70 border border-red-800 text-red-300 transition">
+                Sin Resist Check
               </button>
             </div>
           </div>
@@ -499,8 +564,68 @@
               <!-- Secret Sin Notes -->
               <div>
                 <label class="block text-xs font-mono text-red-400 uppercase mb-1.5">บันทึกความลับของบาป (Domains, Palace, Reactions, Traces — ผู้เล่นมองไม่เห็น)</label>
-                <textarea id="admin-sin-notes" rows="5" placeholder="จดรายละเอียดอาณาเขต (Domains), ลักษณะวัง (Palace), ปฏิกิริยาโต้ตอบ (Reactions) และร่องรอย (Traces)..."
+                <textarea id="admin-sin-notes" rows="4" placeholder="จดรายละเอียดอาณาเขต (Domains), ลักษณะวัง (Palace), ปฏิกิริยาโต้ตอบ (Reactions) และร่องรอย (Traces)..."
                   class="w-full bg-zinc-950 border border-zinc-700 focus:border-red-500 rounded-xl p-3 text-sm text-zinc-200 outline-none"></textarea>
+              </div>
+
+              <!-- SIN COMPENDIUM & CHEAT SHEET -->
+              <div id="admin-sin-cheatsheet" class="bg-zinc-950/80 border border-red-900/50 rounded-xl p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-2">
+                  <div>
+                    <h3 class="font-mono text-xs font-bold text-red-400 uppercase tracking-wider">SIN CHEAT SHEET // คู่มือบาปอัตโนมัติ</h3>
+                    <div id="cs-sin-subtitle" class="text-[11px] text-zinc-400 mt-0.5">---</div>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button id="btn-cs-load-traumas" type="button" class="text-[11px] font-mono px-2.5 py-1.5 rounded-lg bg-purple-950 hover:bg-purple-800 border border-purple-700 text-purple-200 transition">
+                      โหลดคำถาม Trauma บาปนี้
+                    </button>
+                    <button id="btn-cs-roll-affliction" type="button" class="text-[11px] font-mono px-2.5 py-1.5 rounded-lg bg-red-950 hover:bg-red-800 border border-red-700 text-red-200 transition">
+                      🎲 สุ่ม Affliction (1d6)
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                  <div class="bg-zinc-900/80 border border-zinc-800 rounded-lg p-3 space-y-1.5">
+                    <div class="font-mono text-[10px] text-amber-400 uppercase font-bold">PRESSURE &amp; ATTACKS</div>
+                    <div id="cs-pressure-desc" class="text-zinc-300"></div>
+                    <div id="cs-attacks-desc" class="text-zinc-400 text-[11px] pt-1 border-t border-zinc-800"></div>
+                  </div>
+                  <div class="bg-red-950/30 border border-red-900/50 rounded-lg p-3 space-y-1">
+                    <div class="font-mono text-[10px] text-red-400 uppercase font-bold">SEVERE ATTACK (ใช้ได้ 1 ครั้งเมื่อ Risk = 1)</div>
+                    <div id="cs-severe-name" class="font-bold text-red-200"></div>
+                    <div id="cs-severe-desc" class="text-zinc-300 text-[11px] leading-relaxed"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="font-mono text-[10px] text-purple-400 uppercase font-bold">DOMAINS (ติ๊กเลือก 3 อาณาเขตของบาปนี้)</span>
+                    <span id="cs-domains-count" class="font-mono text-[10px] text-zinc-400">เลือกแล้ว 0/3</span>
+                  </div>
+                  <div id="cs-domains-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1 text-xs"></div>
+                </div>
+              </div>
+
+              <!-- HANDOUT / SIN ART BROADCASTER -->
+              <div id="admin-handout-card" class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 space-y-3">
+                <h3 class="font-mono text-xs font-bold text-sky-400 uppercase tracking-wider">HANDOUT BROADCASTER // ยิงภาพขึ้นจอผู้เล่นทุกคน</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input id="input-handout-url" type="url" placeholder="วางลิงก์รูปภาพ (https://... .jpg/.png/.webp)"
+                    class="bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white outline-none" />
+                  <input id="input-handout-title" type="text" placeholder="หัวข้อภาพ (เช่น รูปลักษณ์ของ The Jailor)"
+                    class="bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white outline-none" />
+                </div>
+                <input id="input-handout-caption" type="text" placeholder="คำบรรยายใต้ภาพ (ไม่บังคับ)"
+                  class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white outline-none" />
+                <div class="flex flex-wrap gap-2">
+                  <button id="btn-broadcast-handout" type="button" class="text-xs font-mono px-4 py-2 rounded-lg bg-sky-700 hover:bg-sky-600 text-white font-bold transition">
+                    📺 ยิงภาพขึ้นจอทุกคน
+                  </button>
+                  <button id="btn-clear-handout" type="button" class="text-xs font-mono px-3 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition">
+                    ล้างภาพล่าสุด
+                  </button>
+                </div>
               </div>
 
               <!-- Trauma Manager -->
@@ -549,15 +674,15 @@
                   <h2 class="text-lg font-extrabold text-[#f4f4f0]">แผ่นข้อมูลผู้ปัดเป่า (CHARACTER SHEET)</h2>
                 </div>
                 <div class="flex items-center gap-2">
-                  <button id="btn-export-json" class="text-xs font-mono px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 transition">Export JSON</button>
-                  <label class="text-xs font-mono px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 cursor-pointer transition">
-                    Import JSON
-                    <input id="input-import-json" type="file" accept=".json" class="hidden" />
-                  </label>
+              <div class="grid grid-cols-2 sm:grid-cols-6 gap-3 items-start">
+                <!-- Exorcist ID Avatar -->
+                <div class="col-span-2 sm:col-span-1 flex sm:flex-col items-center gap-2">
+                  <img id="sh-avatar-preview" src="https://placehold.co/120x120/141418/a855f7?text=EXORCIST" alt="Avatar"
+                    onerror="this.src='https://placehold.co/120x120/141418/a855f7?text=ID'"
+                    class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover border-2 border-zinc-700 bg-zinc-950 shrink-0" />
+                  <input id="sh-avatar" type="url" placeholder="ลิงก์รูปโปรไฟล์..."
+                    class="w-full bg-zinc-950 border border-zinc-700 focus:border-purple-500 rounded-lg px-2 py-1 text-[10px] font-mono text-zinc-300 outline-none" />
                 </div>
-              </div>
-
-              <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
                 <div class="col-span-2">
                   <label class="block text-[10px] font-mono text-zinc-400 uppercase mb-1">ชื่อผู้ปัดเป่า (NAME)</label>
                   <input id="sh-name" type="text" class="w-full bg-zinc-950 border border-zinc-700 focus:border-purple-500 rounded-lg px-3 py-2 text-sm font-bold text-white outline-none" />
@@ -691,9 +816,14 @@
 
                 <!-- Sin Marks -->
                 <div class="pt-2 border-t border-zinc-800 space-y-2">
-                  <div class="flex items-center justify-between">
+                  <div class="flex items-center justify-between gap-2">
                     <span class="text-[11px] font-mono text-zinc-400 uppercase">SIN MARKS (รอยประทับแห่งบาป)</span>
-                    <span id="sh-sinmarks-count" class="text-[11px] font-mono text-red-400">0 รอย (+0 Resist)</span>
+                    <div class="flex items-center gap-2">
+                      <span id="sh-sinmarks-count" class="text-[11px] font-mono text-red-400">0 รอย (+0 Resist)</span>
+                      <button id="btn-roll-sinmark" type="button" class="text-[10px] font-mono px-2 py-0.5 rounded bg-red-950 hover:bg-red-800 border border-red-700 text-red-200 transition">
+                        🎲 สุ่ม 1d6+1d6
+                      </button>
+                    </div>
                   </div>
                   <div class="flex gap-2">
                     <input id="input-new-sinmark" type="text" placeholder="เช่น ดวงตา: มองเห็นในความมืด" class="flex-1 bg-zinc-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" />
@@ -723,8 +853,12 @@
                 <select id="sh-agenda" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs font-bold text-purple-300 outline-none"></select>
                 <div id="sh-agenda-items" class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-3 text-xs space-y-1.5"></div>
                 <div>
-                  <label class="block text-[10px] font-mono text-zinc-400 uppercase mb-1">ความสามารถวาระ / โน้ตเพิ่มเติม (ABILITIES)</label>
-                  <textarea id="sh-agenda-notes" rows="4" placeholder="จดความสามารถที่เลือกจากวาระซ่อนเร้น..."
+                  <div class="text-[10px] font-mono text-purple-400 uppercase mb-1">คลังความสามารถวาระ (คลิกเพื่อจดลงโน้ต)</div>
+                  <div id="sh-agenda-abilities-picker" class="space-y-1.5 max-h-44 overflow-y-auto pr-1 text-xs"></div>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-mono text-zinc-400 uppercase mb-1">ความสามารถวาระที่เลือก / โน้ตเพิ่มเติม (ABILITIES)</label>
+                  <textarea id="sh-agenda-notes" rows="3" placeholder="จดความสามารถที่เลือกจากวาระซ่อนเร้น..."
                     class="w-full bg-zinc-950 border border-zinc-700 rounded-xl p-2.5 text-xs text-zinc-200 outline-none"></textarea>
                 </div>
               </div>
@@ -735,8 +869,12 @@
                 <select id="sh-blasphemy" class="w-full bg-zinc-950 border border-purple-800 rounded-lg px-3 py-2 text-xs font-bold text-purple-300 outline-none"></select>
                 <div id="sh-blasphemy-desc" class="bg-purple-950/20 border border-purple-900/50 rounded-xl p-2.5 text-xs text-purple-200"></div>
                 <div>
+                  <div class="text-[10px] font-mono text-purple-400 uppercase mb-1">คลังพลังสายนี้ (กดใช้พลังหรือจดลงโน้ตได้ทันที)</div>
+                  <div id="sh-blasphemy-powers-picker" class="space-y-1.5 max-h-48 overflow-y-auto pr-1 text-xs"></div>
+                </div>
+                <div>
                   <label class="block text-[10px] font-mono text-zinc-400 uppercase mb-1">พลังที่ครอบครอง (รวม BLAST พื้นฐาน)</label>
-                  <textarea id="sh-blasphemy-notes" rows="4" placeholder="BLAST (พื้นฐาน: ใช้ 1 Burst + ทอย PSYCHE)&#10;1. ...&#10;2. ..."
+                  <textarea id="sh-blasphemy-notes" rows="3" placeholder="BLAST (พื้นฐาน: ใช้ 1 Burst + ทอย PSYCHE)&#10;1. ...&#10;2. ..."
                     class="w-full bg-zinc-950 border border-zinc-700 rounded-xl p-2.5 text-xs text-zinc-200 outline-none"></textarea>
                 </div>
               </div>
@@ -746,7 +884,12 @@
             <div class="bg-[#141418] border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-b border-zinc-800 pb-4">
                 <div>
-                  <div class="text-[11px] font-mono text-zinc-400 mb-1.5">EXPERIENCE (XP: 4 ช่อง = 1 Advance)</div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] font-mono text-zinc-400">EXPERIENCE (4 XP = 1 ADV)</span>
+                    <button id="btn-xp-checklist" type="button" class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950 hover:bg-emerald-800 border border-emerald-700 text-emerald-200 transition">
+                      📋 เช็กลิสต์ XP
+                    </button>
+                  </div>
                   <div id="sh-xp-boxes" class="flex items-center gap-2"></div>
                 </div>
                 <div>
@@ -754,7 +897,12 @@
                   <input id="sh-advances" type="number" min="0" value="0" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-1.5 text-sm font-mono text-white outline-none" />
                 </div>
                 <div>
-                  <label class="block text-[11px] font-mono text-zinc-400 mb-1">SCRIP (เงินตรา CAIN)</label>
+                  <div class="flex items-center justify-between mb-1">
+                    <label class="text-[11px] font-mono text-zinc-400">SCRIP (เงินตรา CAIN)</label>
+                    <button id="btn-castle-shop" type="button" class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-950 hover:bg-amber-800 border border-amber-700 text-amber-200 transition">
+                      🛒 ร้านค้า CASTLE
+                    </button>
+                  </div>
                   <input id="sh-scrip" type="number" value="0" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-1.5 text-sm font-mono text-amber-300 font-bold outline-none" />
                 </div>
               </div>
@@ -762,7 +910,10 @@
               <!-- Kit Points & Items -->
               <div class="space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="font-mono text-xs font-bold text-zinc-300 uppercase">REGISTERED KIT // ชุดอุปกรณ์ (5 KP)</span>
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-xs font-bold text-zinc-300 uppercase">REGISTERED KIT // ชุดอุปกรณ์</span>
+                    <span id="sh-weapon-cat-badge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-amber-300">อาวุธประจำกาย: CAT 0</span>
+                  </div>
                   <div id="sh-kp-boxes" class="flex items-center gap-1.5"></div>
                 </div>
                 <div class="flex gap-2">
@@ -796,13 +947,84 @@
 
     // ==========================================
     // เปลี่ยนเลขเวอร์ชันตรงนี้ทุกครั้งที่อัปเดตไฟล์ใหม่
-    const APP_VERSION = "1.1.0";
-    const APP_UPDATE_NOTE = "เพิ่มระบบแจ้งเตือนอัปเดตอัตโนมัติและกลับเข้าห้องอัตโนมัติ";
+    const APP_VERSION = "2.0.0";
+    const APP_UPDATE_NOTE = "อัปเกรดใหญ่ v2.0: คลังพลัง/บาปครบชุด, ร้าน CASTLE, กระดานเบาะแส, ยิงภาพ Handout, ฉากปะทะ, เช็กลิสต์ XP และเสียง SFX";
     // ==========================================
     const PAGE_LOADED_AT = Date.now();
     const SESSION_STORAGE_KEY = "cain_vtt_session";
     let latestRemoteVersion = APP_VERSION;
     let hasAttemptedAutoRejoin = false;
+    let lastHandoutTs = 0;
+    let prevPressureVal = null;
+
+    /* =====================================================================
+     * 0. WEB AUDIO API SYNTHESIZED SFX ENGINE (ไม่ต้องโหลดไฟล์เสียงภายนอก)
+     * ===================================================================== */
+    const SFX = {
+      ctx: null,
+      muted: localStorage.getItem('cain_vtt_sfx_muted') === 'true',
+      ensureCtx() {
+        if (this.muted) return null;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        return this.ctx;
+      },
+      tone(freq, dur, type = 'sine', vol = 0.08, delay = 0) {
+        const ctx = this.ensureCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      },
+      dice(success = true) {
+        this.tone(240, 0.05, 'triangle', 0.06, 0);
+        this.tone(360, 0.05, 'triangle', 0.06, 0.05);
+        this.tone(success ? 620 : 180, 0.16, success ? 'sine' : 'sawtooth', 0.08, 0.11);
+      },
+      slash() {
+        this.tone(920, 0.08, 'sawtooth', 0.07, 0);
+        this.tone(280, 0.14, 'square', 0.06, 0.04);
+      },
+      alert() {
+        this.tone(150, 0.22, 'sawtooth', 0.08, 0);
+        this.tone(115, 0.35, 'sawtooth', 0.09, 0.18);
+      },
+      glitch() {
+        this.tone(95, 0.09, 'square', 0.08, 0);
+        this.tone(420, 0.06, 'sawtooth', 0.07, 0.07);
+        this.tone(72, 0.24, 'sawtooth', 0.09, 0.12);
+      },
+      click() {
+        this.tone(520, 0.03, 'sine', 0.04, 0);
+      }
+    };
+
+    function updateSfxButton() {
+      const btn = document.getElementById('btn-sfx-toggle');
+      if (!btn) return;
+      btn.textContent = SFX.muted ? '🔇 SFX' : '🔊 SFX';
+      btn.className = SFX.muted
+        ? 'font-mono text-[11px] px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-500 transition'
+        : 'font-mono text-[11px] px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-purple-700/70 text-purple-200 transition';
+    }
+    document.getElementById('btn-sfx-toggle').onclick = () => {
+      SFX.muted = !SFX.muted;
+      localStorage.setItem('cain_vtt_sfx_muted', String(SFX.muted));
+      updateSfxButton();
+      if (!SFX.muted) SFX.click();
+    };
+    updateSfxButton();
 
     /* =====================================================================
      * 1. FIREBASE CONFIGURATION (Realtime Database — low-budget-brawl)
@@ -857,44 +1079,580 @@
     ];
 
     const AGENDAS = {
-      BEAST: { name: 'BEAST (สัตว์ร้าย)', normal: 'เข้าไปพัวพันกับการต่อสู้', bold: 'ยั้งมือ' },
-      DOOMED: { name: 'DOOMED (ชะตาขาด)', normal: 'แสดงความเป็นมนุษย์ของคุณ', bold: 'แสดงให้เห็นถึงความห่างไกลจากความเป็นมนุษย์' },
-      FIREBUG: { name: 'FIREBUG (ไฟร์บั๊ก)', normal: 'แก้ปัญหาอย่างสร้างสรรค์', bold: 'เลือกใช้วิธีแก้ปัญหาที่เรียบง่าย' },
-      LONER: { name: 'LONER (คนสันโดษ)', normal: 'แสดงทักษะที่เหนือกว่าของคุณ', bold: 'ปล่อยให้หน้ากากหลุดลอก' },
-      GUARDIAN: { name: 'GUARDIAN (ผู้พิทักษ์)', normal: 'ปกป้องคนของคุณ', bold: 'ไม่ทิ้งใครไว้ข้างหลัง' },
-      HARDLINE: { name: 'HARDLINE (เด็ดขาด)', normal: 'ปฏิบัติตามคำสั่ง', bold: 'ขัดคำสั่ง' },
-      MACHINE: { name: 'MACHINE (เครื่องจักร)', normal: 'ให้ความสำคัญกับงานก่อนความต้องการของตัวเอง', bold: 'หยุดพัก' },
-      MOTH: { name: 'MOTH (ผีเสื้อกลางคืน)', normal: 'เปิดเผยความจริงที่ซ่อนอยู่เกี่ยวกับโลก', bold: 'เปิดเผยความจริงที่ซ่อนอยู่เกี่ยวกับตัวคุณเอง' },
-      TEMPERANCE: { name: 'TEMPERANCE (ความยับยั้งชั่งใจ)', normal: 'ให้ความสำคัญกับผู้คนก่อนภารกิจ', bold: 'จงใจทำร้ายใครบางคน' },
-      TORCH: { name: 'TORCH (คบเพลิง)', normal: 'เป็นผู้นำจากแนวหน้า', bold: 'ปล่อยให้ผู้อื่นเป็นผู้นำ' },
-      SHADOW: { name: 'SHADOW (เงา)', normal: 'โดดเด่นกว่าคู่แข่งของคุณ', bold: 'ปล่อยให้คู่แข่งโดดเด่นกว่าคุณ' },
-      SORCERER: { name: 'SORCERER (จอมเวท)', normal: 'แสดงพลังออกมาอย่างฉูดฉาด', bold: 'เชื้อเชิญความหายนะ' },
-      SURVIVAL: { name: 'SURVIVAL (ผู้รอดชีวิต)', normal: 'รอดชีวิต', bold: 'รอดชีวิต' },
-      SONGBIRD: { name: 'SONGBIRD (วิหคขับขาน)', normal: 'ทำให้ใครบางคนทำตามคำสั่งของคุณ', bold: 'ทำบางสิ่งที่เสียสละ' },
-      DEMON: { name: 'DEMON (ปีศาจ)', normal: 'ทำให้ตัวเองมั่งคั่ง', bold: 'มอบสิ่งของมีค่าให้ผู้อื่น' },
-      DEPARTED: { name: 'DEPARTED (ล่วงลับ)', normal: 'ช่วยเหลือเพื่อนร่วมทีมจากความตาย', bold: '—' }
+      BEAST: {
+        name: 'BEAST (สัตว์ร้าย)',
+        normal: 'เข้าไปพัวพันกับการต่อสู้',
+        bold: 'ยั้งมือ',
+        abilities: [
+          { name: 'แมลงชั้นต่ำ!!! (Insects!!!)', desc: '+1D เมื่อสร้างความเสียหายหรือใช้ความรุนแรงต่อคู่ต่อสู้ที่เป็นมนุษย์' },
+          { name: 'ฉันจะลากแกไปลงนรกด้วยกัน', desc: 'ฟื้นฟู Psyche Burst 1d3 ครั้งเมื่อได้รับอาการบาดเจ็บหรือความผิดปกติ' },
+          { name: 'กฎแห่งธรรมชาติ (Rule of Nature)', desc: 'เมื่อใช้ความรุนแรงแล้วทอยได้ 6, 6+ สร้าง +1 ขีดบนยันต์ และฟื้นฟู 1 Burst' },
+          { name: 'กล้ามเนื้อสีแดง (Red Muscle)', desc: 'รับความเครียดที่ไม่ถึงตาย 2 หน่วย เพื่อรับ +1D สำหรับการทอยความรุนแรง/พละกำลัง' },
+          { name: 'แยกเขี้ยว (Bare Teeth)', desc: 'เมื่อมีอาการบาดเจ็บ/ความผิดปกติ 2+ อย่าง การสู้กับสิ่งเหนือธรรมชาติด้วยกายภาพจะไม่ยาก และอยู่ที่ระดับ 1/2 CAT' }
+        ]
+      },
+      DOOMED: {
+        name: 'DOOMED (ชะตาขาด)',
+        normal: 'แสดงความเป็นมนุษย์ของคุณ',
+        bold: 'แสดงให้เห็นถึงความห่างไกลจากความเป็นมนุษย์',
+        abilities: [
+          { name: 'เนื้อประหลาด (Xenoflesh)', desc: 'ทิ้งลูกเต๋าที่ทอยได้ 1 สำหรับการได้รับ Sin' },
+          { name: 'ลมหายใจสุดท้ายของมนุษยชาติ', desc: 'วิวัฒนาการ Sin Mark 1 อย่าง และจะไม่ดัดแปลงการทอย Resistance อีกต่อไป' },
+          { name: 'การเร่งเร้า (Quickening)', desc: 'เมื่อได้รับ Sin 2+ หน่วยในการกระทำ รับ +1D ให้การกระทำนั้น' },
+          { name: 'การกลายพันธุ์ร่วม', desc: 'รับ 1d3 Sin เพื่อแบ่งปันความสามารถ Sin Mark ให้เพื่อนร่วมทีม 1 ฉาก' },
+          { name: 'การกลายร่าง (Metamorphosis)', desc: 'รับ 1 Sin ตอนพักผ่อนเพื่อทอยสุ่มความสามารถของ Sin Mark ใหม่' }
+        ]
+      },
+      FIREBUG: {
+        name: 'FIREBUG (ไฟร์บั๊ก)',
+        normal: 'แก้ปัญหาอย่างสร้างสรรค์',
+        bold: 'เลือกใช้วิธีแก้ปัญหาที่เรียบง่าย',
+        abilities: [
+          { name: 'ครอบจักรวาล! (Jack!)', desc: 'เริ่มภารกิจ เลือกทักษะที่มี 0 หนึ่งอย่างเพิ่มเป็น 1 ตลอดภารกิจ' },
+          { name: 'มีทางเสมอ (Always a way)', desc: 'หาทางเข้า/ออกได้เสมอแม้ไม่มีทาง (Admin เลือก 1 เงื่อนไขเสี่ยง/ผ่านได้คนเดียว/ทิ้งของ)' },
+          { name: 'นิ้วเปื้อนน้ำมัน (Oilfinger)', desc: 'เริ่มภารกิจด้วย KP พิเศษเพิ่ม 1d3+1 แต้ม' },
+          { name: 'ชิ้นส่วนเสริม (Extra Parts)', desc: 'จ่าย 1 KP เพื่อรับ +1D ในการซ่อม ประดิษฐ์ ทำลาย หรือดัดแปลงอุปกรณ์' },
+          { name: 'จุดอ่อน (Weak Spot)', desc: '1 ครั้ง/พักผ่อน: มอบ +1D และ +1 ขีดยันต์ให้การโจมตีของเพื่อนร่วมทีม' }
+        ]
+      },
+      LONER: {
+        name: 'LONER (คนสันโดษ)',
+        normal: 'แสดงทักษะที่เหนือกว่าของคุณ',
+        bold: 'ปล่อยให้หน้ากากหลุดลอก',
+        abilities: [
+          { name: 'ธุลีคืนสู่ธุลี (Dust to Dust)', desc: 'เมื่อรับ Stress 3+ จากแหล่งเดียว ทอย 1d6 ถ้าได้ 4+ เพิกเฉยความเครียดนั้น' },
+          { name: 'การโจมตีไร้เสียง (Silent Strike)', desc: '+1D สำหรับการโจมตีเป้าหมายที่ไม่รู้ตัว' },
+          { name: 'ฉันจัดการเอง (I\'ll do it myself)', desc: '1 ครั้ง/ฉาก เมื่อคนอื่นทอยพลาด รับ Stress 1d3+1 เพื่อทอยเพิ่ม +1D เข้าผลรวม' },
+          { name: 'ปราการ (Rook)', desc: 'เมื่อ Setup สำเร็จ รับ 1 Stress (ไม่ถึงตาย) เพื่อ Setup ให้เพื่อนเพิ่มอีกคน' },
+          { name: 'ไม่เป็นไรหรอก (It\'s Nothing)', desc: 'เพิกเฉย Injury โดยรับ Hook "ไม่เป็นไรหรอก" (ลบไม่ได้ ถ้าเต็ม = ตายทันที)' }
+        ]
+      },
+      GUARDIAN: {
+        name: 'GUARDIAN (ผู้พิทักษ์)',
+        normal: 'ปกป้องคนของคุณ',
+        bold: 'ไม่ทิ้งใครไว้ข้างหลัง',
+        abilities: [
+          { name: 'กำแพงเหล็ก (Iron Wall)', desc: 'เมื่อ Defend สามารถรับผลกระทบแทนเพื่อนทั้งหมดได้ (ครั้งที่ 2+ ในฉากรับ 1d3 Stress ไม่ถึงตาย)' },
+          { name: 'ความเจ็บปวดของการก้าวต่อไป', desc: 'ลบ Stress 1 หน่วยเมื่อเวลาผ่านไป 1 ชม. หากมี Stress > 3' },
+          { name: 'ปราสาท (Castle)', desc: 'เมื่อเพื่อนร่วมทีมบาดเจ็บ ลบ Stress 1 หน่วยและรับ +1D การกระทำถัดไป' },
+          { name: 'ศูนย์ถ่วง (Centerweight)', desc: 'ตอนพักผ่อน เพื่อนร่วมทีมสามารถใช้ผลเต๋าพักผ่อนของคุณแทนได้' },
+          { name: 'ยาแก้ปวด (Painkiller)', desc: 'Stress สูงสุดไม่ลดลงจากอาการบาดเจ็บอีกต่อไป' }
+        ]
+      },
+      HARDLINE: {
+        name: 'HARDLINE (เด็ดขาด)',
+        normal: 'ปฏิบัติตามคำสั่ง',
+        bold: 'ขัดคำสั่ง',
+        abilities: [
+          { name: 'ชุดสูทสีดำ (Black Suit)', desc: '+1D เมื่อเป็นผู้นำ ข่มขู่ หรือออกคำสั่งกับมนุษย์ธรรมดา' },
+          { name: 'ความผิดของฉันเอง (Mea Culpa)', desc: 'ครั้งแรกในภารกิจที่บาดเจ็บหรือติด Affliction ลด Sin ลง 1d3+1' },
+          { name: 'กำจัดรอยเปื้อน', desc: '+1D ต่อกรกับบาปที่ Execution Clock เหลือครึ่งหนึ่งหรือน้อยกว่า' },
+          { name: 'แน่วแน่ (Single Minded)', desc: 'รับผลจาก Affliction ได้สูงสุดเพียง 1 อย่างเท่านั้น' },
+          { name: 'ตามระเบียบเป๊ะ (By the Book)', desc: '1 ครั้ง/ล่า ขอดูกฎที่แน่นอนของ Domain ของบาปจาก Admin ได้' }
+        ]
+      },
+      MACHINE: {
+        name: 'MACHINE (เครื่องจักร)',
+        normal: 'ให้ความสำคัญกับงานก่อนความต้องการของตัวเอง',
+        bold: 'หยุดพัก',
+        abilities: [
+          { name: 'เนื้องาน (The Work)', desc: 'รับ +1D การทอยใดๆ โดยรับ Stress เท่ากับจำนวนครั้งที่ใช้พลังนี้ในภารกิจ (ห้าม Rest)' },
+          { name: 'สมองระเบิด (Brain Burst)', desc: 'ตอนสืบสวน รับ 1 Stress (ไม่ถึงตาย) เพื่อทอยเต๋าใหม่ 1 ลูก' },
+          { name: 'ฮึดสู้ (Second Wind)', desc: 'ครั้งแรกที่ Pressure เกินครึ่ง ลบ Stress ทั้งหมดทิ้ง' },
+          { name: 'ทำงานล่วงเวลา (Overtime)', desc: '+1D ทุกการสืบสวน/วิเคราะห์ตลอดฉาก แต่หลังจบฉากงานอื่นจะ Hard จนกว่าจะ Rest' },
+          { name: 'จักรวาลเล็กๆ ที่เป็นระเบียบ', desc: '2 ครั้ง/ล่า เพิ่มหรือลด 1 ขีดบนยันต์ใดๆ บนแผ่นของคุณหรือเพื่อน' }
+        ]
+      },
+      MOTH: {
+        name: 'MOTH (ผีเสื้อกลางคืน)',
+        normal: 'เปิดเผยความจริงที่ซ่อนอยู่เกี่ยวกับโลก',
+        bold: 'เปิดเผยความจริงที่ซ่อนอยู่เกี่ยวกับตัวคุณเอง',
+        abilities: [
+          { name: 'อัญมณีแห่งจิต (Psyche Jewel)', desc: 'เมื่อตอบคำถาม Trauma สำเร็จ ฟื้น 1 Burst, ลด 1 Sin และลบ 1 Stress' },
+          { name: 'ความแปลกแยก (Alienation)', desc: 'เพิ่มเพดาน Sin Overflow +3' },
+          { name: 'ปีติญาณ (Rapture)', desc: 'ลบ Stress 1d3 เมื่อได้รับ Affliction' },
+          { name: 'ตัวอ่อน (Larval)', desc: 'จบภารกิจด้วย Sin 7+ รับ 1 XP / เกิด Sin Overflow รับ 1 XP' },
+          { name: 'เปิดโปง (Unveil)', desc: 'ถาม Admin ว่าตัวละครนี้กลัวอะไร แล้วรับ +1D ตลอดฉากเมื่อใช้คำตอบนั้น' }
+        ]
+      },
+      TEMPERANCE: {
+        name: 'TEMPERANCE (ความยับยั้งชั่งใจ)',
+        normal: 'ให้ความสำคัญกับผู้คนก่อนภารกิจ',
+        bold: 'จงใจทำร้ายใครบางคน',
+        abilities: [
+          { name: 'ผู้รักษา (Healer)', desc: 'ตอนพักผ่อน รับเต๋าพักผ่อนเพิ่ม 1 ลูกสำหรับให้เพื่อนร่วมทีมใช้' },
+          { name: 'มีสมาธิจดจ่อ (Focused)', desc: '1 ครั้ง/พักผ่อน ใช้ Blasphemy ใส่ตัวเอง/เพื่อนฟรีไม่เสีย Burst และ +1 CAT' },
+          { name: 'ปมผู้ช่วยให้รอด', desc: '+1D เมื่อป้องกันหรือหลีกเลี่ยงอันตรายต่อมนุษย์โดยตรง' },
+          { name: 'ความห่วงใย (Care)', desc: '2 ครั้ง/ล่า ทอยเต๋าพักผ่อนให้ตัวเองหรือเพื่อนทันทีโดยไม่ต้อง Rest' },
+          { name: 'ความอ่อนโยน (Gentleness)', desc: 'รับ Stress น้อยลง 1 ตลอดฉาก (แตกสลายหากคุณทำร้ายใคร)' }
+        ]
+      },
+      TORCH: {
+        name: 'TORCH (คบเพลิง)',
+        normal: 'เป็นผู้นำจากแนวหน้า',
+        bold: 'ปล่อยให้ผู้อื่นเป็นผู้นำ',
+        abilities: [
+          { name: 'เครื่องพ่นลมแห่งโชค', desc: 'เมื่อทอย 0D จะไม่มีวันเป็นเรื่อง Hard' },
+          { name: 'เลือดเดือด (Hot Blooded)', desc: 'การกระทำแรกในฉากปะทะรับ +1D และ +1 ขีดยันต์' },
+          { name: 'บ่อเกิดแห่งพลัง', desc: '1 ครั้ง/ล่า รับ 1d3 Burst (ทะลุเพดานได้) ให้เพื่อนดึงไปใช้แทนจนกว่าจะ Rest' },
+          { name: 'รำลึกความหลัง (Recollect)', desc: 'จบเซสชัน มอบ 1 XP ให้เพื่อนที่ทำสิ่งที่น่าประทับใจ' },
+          { name: 'มุ่งมั่นพยายาม (Strive)', desc: '1 ครั้ง/ล่า ทอย Action Roll ของคุณหรือเพื่อนใหม่ทั้งหมด' }
+        ]
+      },
+      SHADOW: {
+        name: 'SHADOW (เงา)',
+        normal: 'โดดเด่นกว่าคู่แข่งของคุณ',
+        bold: 'ปล่อยให้คู่แข่งโดดเด่นกว่าคุณ',
+        abilities: [
+          { name: 'ตามให้ทัน (Catch Up)', desc: 'เมื่อ Pressure เพิ่ม หากคู่แข่ง Stress น้อยกว่าคุณ ลบ 1 Stress / ถ้า Burst มากกว่า ฟื้น 1 Burst' },
+          { name: 'ประสานงาน (Synchronize)', desc: 'เมื่อ Setup ให้คู่แข่ง รับ 1 Stress (ไม่ถึงตาย) และรับ +1D' },
+          { name: 'นายจะมาตายตอนนี้ไม่ได้', desc: '1 ครั้ง/พักผ่อน รับ 2d3 Stress เพื่อช่วยให้คู่แข่งเพิกเฉย Injury หรือความตายทันที' },
+          { name: 'เมล็ดพันธุ์แห่งเงา', desc: 'เลือกใช้พลัง Blasphemy ของคู่แข่ง 1 อย่างในภารกิจนี้ที่ระดับ CAT 0' },
+          { name: 'เทคนิคก้ามปู', desc: 'เมื่อ Teamwork กับคู่แข่ง รับ 1 Stress (ไม่ถึงตาย) เพื่อทอยเต๋าใหม่ 1 ลูก' }
+        ]
+      },
+      SORCERER: {
+        name: 'SORCERER (จอมเวท)',
+        normal: 'แสดงพลังออกมาอย่างฉูดฉาด',
+        bold: 'เชื้อเชิญความหายนะ',
+        abilities: [
+          { name: 'เทคนิคสมบูรณ์แบบ', desc: '1 ครั้ง/ล่า เพิ่ม +1 CAT ให้ Blasphemy 1 อย่างตลอดฉาก (หรือ 2 รอบปะทะ)' },
+          { name: 'คาถาย่อย (Cantrip)', desc: 'เลือก 1 พลัง ใช้ฟรีไม่เสีย Burst 3 ครั้ง/ล่า ที่ระดับ CAT 0' },
+          { name: 'ท่าเผด็จศึก', desc: 'เพิ่ม +1D และ +1 CAT ให้พลัง แต่หลังจากนั้นใช้พลังไม่ได้และงานอื่น Hard จนกว่าจะ Rest' },
+          { name: 'เทคนิคเลียนแบบ', desc: 'เลือกพลังจาก Blasphemy ใดก็ได้ 1 อย่างโดยไม่ลดเพดาน Sin' },
+          { name: 'ถักทอ (Weave)', desc: '1 ครั้ง/พักผ่อน เมื่อใช้พลัง เพิ่ม +1 CAT และ +1D ให้พลังถัดไปของเพื่อน' }
+        ]
+      },
+      SURVIVAL: {
+        name: 'SURVIVAL (ผู้รอดชีวิต)',
+        normal: 'รอดชีวิต',
+        bold: 'รอดชีวิต',
+        abilities: [
+          { name: 'ความมุ่งมั่นที่จะมีชีวิตอยู่', desc: 'Max Stress +1 และมีโอกาส 1 ใน 6 (ทอย 1d6) ที่จะเพิกเฉยความตายทันที' }
+        ]
+      },
+      SONGBIRD: {
+        name: 'SONGBIRD (วิหคขับขาน)',
+        normal: 'ทำให้ใครบางคนทำตามคำสั่งของคุณ',
+        bold: 'ทำบางสิ่งที่เสียสละ',
+        abilities: [
+          { name: 'พึ่งพาอาศัยกัน', desc: 'เมื่อมีคน Setup ให้คุณ สามารถแลกเปลี่ยน Stress 1 หน่วยกันได้' },
+          { name: 'ดำดิ่ง (Spiral)', desc: 'รับรู้ได้เสมอหากมีใครกำลังโกหกคุณ' },
+          { name: 'สายใย (Strings)', desc: 'พักผ่อนกับคู่หูที่ยินยอม รับ +1 ผลพักผ่อนทั้งคู่ และบังคับให้เขาช่วย Teamwork/Setup คุณได้ 1 ครั้ง' },
+          { name: 'เส้นใยสีขาว', desc: 'รับ 2 Stress (ไม่ถึงตาย) เพื่อรับ +1D ในการโกหกหรือชักใย' },
+          { name: 'ความหลงใหล', desc: 'เลือกเพื่อน 1 คน เมื่อเขาทอย Risk ได้ 6 คุณลบ 1 Stress / ได้ 1 คุณรับ 1 Stress (ไม่ถึงตาย)' }
+        ]
+      },
+      DEMON: {
+        name: 'DEMON (ปีศาจ)',
+        normal: 'ทำให้ตัวเองมั่งคั่ง',
+        bold: 'มอบสิ่งของมีค่าให้ผู้อื่น',
+        abilities: [
+          { name: 'ยากระตุ้นตลาดมืด', desc: 'จ่าย 1 Scrip แทน Psyche Burst ได้สูงสุด 3 ครั้ง/ภารกิจ' },
+          { name: 'เส้นสายผู้จัดหา', desc: 'ลดราคาไอเท็มร้านค้า 1 Scrip (ต่ำสุด 1) และลด 2 หากเคยรอด 5+ ภารกิจ' },
+          { name: 'ผู้ให้กู้นอกระบบ', desc: 'ระหว่างภารกิจ รับ 1d3 Scrip แต่เริ่มภารกิจหน้าด้วย 1 Injury' },
+          { name: 'นักฉกฉวย (Scrounger)', desc: 'รับ +1 Scrip เมื่อสำเร็จภารกิจ และไม่มีวันถูกหัก Scrip เมื่อล้มเหลว' },
+          { name: 'ไร้รอยขีดข่วน (Spotless)', desc: '1 ครั้ง/ภารกิจ ทำลายของตกแต่งมูลค่า 3+ Scrip แทนการรับ Injury' }
+        ]
+      },
+      DEPARTED: {
+        name: 'DEPARTED (ล่วงลับ)',
+        normal: 'ช่วยเหลือเพื่อนร่วมทีมจากความตาย',
+        bold: '—',
+        abilities: [
+          { name: 'น้ำหนักอันแสนสาหัส', desc: '1 ครั้ง/เซสชัน ตัวละครที่ตายแล้วช่วยเพื่อนทอยเต๋าใหม่ทั้งหมดได้' }
+        ]
+      }
     };
 
     const BLASPHEMIES = {
-      TENSION: { name: 'I. TENSION (ความตึงเครียด)', desc: 'ฉายสนามพลังจิตที่แข็งแกร่งออกมาเพื่อป้องกัน ตัด หรือดักจับ' },
-      ARDENCE: { name: 'II. ARDENCE (ความเร่าร้อน)', desc: 'ควบคุมพลังงานศักย์ให้กลายเป็นความร้อนหรือความเย็นสุดขั้ว' },
-      FLUX: { name: 'III. FLUX (การไหลเวียน)', desc: 'ควบคุมทิศทางและการไหลเวียนของเวลา' },
-      VECTOR: { name: 'IV. VECTOR (เวกเตอร์)', desc: 'ผสานวัตถุหรือสิ่งมีชีวิตเข้ากับการระเบิดของความเร็วอันรุนแรง' },
-      GATE: { name: 'V. GATE (ประตูมิติ)', desc: 'ควบคุมและบิดเบือนพื้นที่ว่างเสมือนประติมากรปั้นดินเหนียว' },
-      SMOTHER: { name: 'VI. SMOTHER (ยับยั้ง)', desc: 'ระงับคุณสมบัติที่มีอยู่แต่กำเนิดของสิ่งต่างๆ เช่น แรงเสียดทาน เสียง หรือแสง' },
-      WHISPER: { name: 'VII. WHISPER (เสียงกระซิบ)', desc: 'เงาของคุณมีชีวิตและหิวโหย มันล่วงรู้ถึงอนาคต' },
-      EDIT: { name: 'VIII. EDIT (แก้ไข)', desc: 'เปลี่ยนแปลงตัวคุณเอง โลก หรือผู้อื่น โดยดึงความเป็นไปได้จากความเป็นจริงอื่น' },
-      BIND: { name: 'IX. BIND (ผูกมัด)', desc: 'ผูกมัดบาปที่อ่อนแอมาไว้รับใช้คุณในฐานะข้ารับใช้หรืออาวุธ' },
-      JAUNT: { name: 'X. JAUNT (ถอดจิต)', desc: 'แยกกายและวิญญาณ การรับรู้และเลือดเนื้อออกจากกัน' },
-      PALACE: { name: 'XI. PALACE (พระราชวัง)', desc: 'สิ่งที่อยู่ภายในจิตใจของคุณคือสถานที่จับต้องได้ซึ่งสามารถไปเยือนได้' },
-      SYMPATHY: { name: 'XII. SYMPATHY (ความเชื่อมโยง)', desc: 'ดึงเอาการเชื่อมต่อที่มีอยู่แต่กำเนิดต่อเครื่องมือหรือสิ่งของของมนุษย์มาใช้' }
+      TENSION: {
+        name: 'I. TENSION (ความตึงเครียด)',
+        desc: 'ฉายสนามพลังจิตที่แข็งแกร่งออกมาเพื่อป้องกัน ตัด หรือดักจับ',
+        passive: { name: 'จิตวิญญาณเหล็กกล้า (Iron Soul)', desc: 'เมื่อจะเสีย Stress ช่องสุดท้าย ทอย 1d6 ถ้าได้ 4+ จะไม่เสียและเหลือ 1 ช่องแทน' },
+        powers: [
+          { name: 'โล่คุ้มภัย (AEGIS)', tags: 'ฉับพลัน, ใกล้', desc: '1 ครั้ง/ฉาก ตอบ 3 คำถามเพื่อทอย 1d6 ต่อข้อ (2+ ลด 1 Stress, 6 ลด 2 Stress) ให้ตัวเองหรือเพื่อน' },
+          { name: 'ภาวะหยุดนิ่ง (STASIS)', tags: 'คำสาป, 1 ฉาก, ประชิด', desc: 'ขังเป้าหมายในกรงความตึงเครียดเป็นอัมพาตและอมตะตลอดฉาก (ทอย PSYCHE ถ้าไม่ยินยอม)' },
+          { name: 'การตัดขาด (SEVERANCE)', tags: 'ฉับพลัน, ใกล้', desc: 'ทอย PSYCHE ตัดวัตถุหรือศัตรูขนาดไม่เกิน CAT (+1D ถ้าปกป้องผู้อื่น หรือเป้าหมายอยู่นิ่ง)' },
+          { name: 'แปรสภาพ (MALLEATE)', tags: 'แปรสภาพ, พักผ่อน', desc: 'เปลี่ยนสสารไม่มีชีวิตขนาด CAT เป็น ยาง/โคลน/ของเหลว มอบ +1D ครั้งถัดไป' },
+          { name: 'ป้อมปราการ (FORTRESS)', tags: 'อัญเชิญ, พักผ่อน', desc: 'สร้างกำแพงพลังแบนขนาด CAT ทนทาน 3 ขีด ป้องกันสสารและพลังงานทั้งหมด' }
+        ]
+      },
+      ARDENCE: {
+        name: 'II. ARDENCE (ความเร่าร้อน)',
+        desc: 'ควบคุมพลังงานศักย์ให้กลายเป็นความร้อนหรือความเย็นสุดขั้ว',
+        passive: { name: 'เตาหลอมภายใน (Inner Furnace)', desc: 'รับ Hook "พลังไม่เสถียร" เพื่อเพิ่ม +2 CAT ให้พลัง (ถ้า Hook เต็ม รับ Injury / ถ้าตายจะระเบิดพื้นที่ CAT)' },
+        powers: [
+          { name: 'ความเกรี้ยวกราด (FURY)', tags: 'ฉับพลัน, ไกล', desc: 'ระเบิดทำลายล้างพื้นที่ CAT ทอย PSYCHE (+1D ต่อคำถามที่ตอบ "ใช่" เรื่องไม่เลือกหน้า/ปล่อยความโกรธ)' },
+          { name: 'ความว่างเปล่า (VOID)', tags: 'ฉับพลัน, ใกล้', desc: 'สร้างสุญญากาศ+เสียงฟ้าผ่าพื้นที่ CAT (อ่อน/ปานกลาง/รุนแรง) ดึงวัตถุ/ล้มศัตรู มอบ +1D' },
+          { name: 'นรก (HELL)', tags: 'แปรสภาพ, พักผ่อน', desc: 'ทำให้พื้นพื้นที่ CAT+2 ร้อนหรือเย็นจัด (เคี่ยว/ลวก/เดือดพล่าน 2 Stress ต่อฉาก)' },
+          { name: 'กระบี่ (SABRE)', tags: 'ฉับพลัน, ระยะ CAT', desc: 'ยิงลำแสงทะลุกำแพงระยะ CAT ทอย PSYCHE (+1D ต่อ Pressure ครั้งแรก; หน้า 6 ได้ +1 ขีดแต่รับ 1 Stress)' },
+          { name: 'พายุ (STORM)', tags: 'แปรสภาพ, ทั้งภารกิจ', desc: 'ควบคุมสภาพอากาศพื้นที่ CAT+2 (แจ่มใส/ฝนตก/หนาว/หมอก/พายุแรง) มอบ +1D' }
+        ]
+      },
+      FLUX: {
+        name: 'III. FLUX (การไหลเวียน)',
+        desc: 'ควบคุมทิศทางและการไหลเวียนของเวลา',
+        passive: { name: 'ขโมยเวลา (Steal Time)', desc: '1 ครั้ง/ภารกิจ ทอยลูกเต๋าพักผ่อนใหม่ทั้งหมดให้ตัวเองหรือเพื่อน' },
+        powers: [
+          { name: 'ย้อนกลับ (REVERSAL)', tags: 'ฉับพลัน, ประชิด', desc: 'ย้อนเวลากลับไปสูงสุด 1 ชม. ให้วัตถุขนาด CAT (คืนสภาพ/ย้ายกลับตำแหน่งเดิม)' },
+          { name: 'หยุด (STOP)', tags: 'แปรสภาพ, ตนเอง', desc: 'จ่าย 1-3 Burst หยุดเวลาพื้นที่ CAT นาน 1d6 วินาทีต่อ Burst (รับ Temporal Instability)' },
+          { name: 'เร่งความเร็ว (QUICKENING)', tags: 'ฉับพลัน, ประชิด', desc: 'รักษา Stress 1d3 ทันที หรือดึงผู้ปัดเป่าจากปากเหวความตาย (รับ Temporal Instability)' },
+          { name: 'รอยแยก (SCHISM)', tags: 'แปรสภาพ, 1 ฉาก', desc: 'สร้างฟองสบู่เวลาพื้นที่ CAT เปิดหน้าต่างสู่อดีตหรืออนาคต มอบ +1D' },
+          { name: 'สะดุด (STUTTER)', tags: 'ฉับพลัน, ใกล้', desc: 'ย้อนเวลาทอย Action Roll ของคุณหรือเพื่อนใหม่ทั้งหมด (รับ Temporal Instability)' }
+        ]
+      },
+      VECTOR: {
+        name: 'IV. VECTOR (เวกเตอร์)',
+        desc: 'ผสานวัตถุหรือสิ่งมีชีวิตเข้ากับการระเบิดของความเร็วอันรุนแรง',
+        passive: { name: 'เบรก (Brake)', desc: 'ลดความเร็ววัตถุพุ่งชนอัตโนมัติ รับ Stress -1 จากกระสุนหรือของขว้าง' },
+        powers: [
+          { name: 'เหวี่ยง (FLING)', tags: 'ฉับพลัน, ประชิด', desc: 'ส่งตัวเอง/วัตถุ/ศัตรูลอยไปด้วยความเร็วสูง (ขนาด+ระยะ <= CAT+1) ทอย PSYCHE' },
+          { name: 'ลอยตัว (LIFT)', tags: 'เสริมพลัง, 1 ฉาก', desc: 'เดินบนกำแพง ไม่เจ็บจากการตก และร่อนได้ระยะ CAT' },
+          { name: 'กระแส (CURRENT)', tags: 'แปรสภาพ, พักผ่อน', desc: 'สร้างกระแสลมผลักทิศทางเดียวระยะ CAT (ตามกระแส +1D / สวนกระแส Hard)' },
+          { name: 'กระสุน (BULLET)', tags: 'ฉับพลัน, CAT+1', desc: 'ยิงกระสุนอากาศอัดจากปลายนิ้ว ทอย PSYCHE (+1D จากที่สูง หรือเพื่อปลดอาวุธ/เบี่ยงเบน)' },
+          { name: 'ความประณีต (FINESSE)', tags: 'ฉับพลัน, ระยะ CAT', desc: 'ควบคุมเส้นด้ายแรงละเอียดในระยะ CAT (เปิดประตู พิมพ์ หยิบของ) ทอย PSYCHE +1D' }
+        ]
+      },
+      GATE: {
+        name: 'V. GATE (ประตูมิติ)',
+        desc: 'ควบคุมและบิดเบือนพื้นที่ว่างเสมือนประติมากรปั้นดินเหนียว',
+        passive: { name: 'กระเป๋ามิติ (Pocket)', desc: '+1 KP สูงสุด และซ่อนของมูลค่ารวม 3 KP ไว้ในกระเป๋าเสื้อต่างมิติได้' },
+        powers: [
+          { name: 'รอยฉีกขาด (TEAR)', tags: 'อัญเชิญ, พักผ่อน', desc: 'เปิดประตูมิติเชื่อม 2 จุดที่มองเห็นในระยะ CAT รักษาโมเมนตัมผ่านประตูได้' },
+          { name: 'บีบอัดมิติ (PINCH)', tags: 'ฉับพลัน, ระยะ CAT', desc: 'ดึงวัตถุ/เป้าหมายขนาดมนุษย์มาอยู่ข้างๆ ทันที (ทอย PSYCHE ถ้าไม่ยินยอม) มอบ +1D' },
+          { name: 'เบ่งบาน (BLOOM)', tags: 'อัญเชิญ, 1 ฉาก', desc: 'งอกแขน/มือจำลอง 3 ชิ้นบนพื้นผิวใดๆ ในระยะใกล้ ทอย Action ผ่านมันได้ มอบ +1D' },
+          { name: 'เขาวงกต (MAZE)', tags: 'แปรสภาพ, พื้นที่ CAT', desc: 'จัดเรียงประตู ทางเดิน แรงโน้มถ่วง หรือผังห้องใหม่ มอบ +1D' },
+          { name: 'ส่งผ่าน (TRANSMISSION)', tags: 'ฉับพลัน, CAT+2', desc: 'เทเลพอร์ตในระยะ CAT+2 (Admin ทอย 1d6 ต่อคำถามที่ตอบ "ไม่" เรื่องคุ้นเคย/มองเห็น/สงบ)' }
+        ]
+      },
+      SMOTHER: {
+        name: 'VI. SMOTHER (ยับยั้ง)',
+        desc: 'ระงับคุณสมบัติที่มีอยู่แต่กำเนิดของสิ่งต่างๆ เช่น แรงเสียดทาน เสียง หรือแสง',
+        passive: { name: 'ภาวะขาดหาย (Absentia)', desc: 'เพิ่ม +2 CAT ให้พลังสายนี้ (สูงสุด CAT 7) แต่รับ Hook Absentia (เต็ม = ชิ้นส่วนร่างกายหายถาวร)' },
+        powers: [
+          { name: 'กลวงเปล่า (HOLLOW)', tags: 'เสริมพลัง, พักผ่อน', desc: 'ลดน้ำหนักวัตถุ/คนขนาด CAT เหลือ 1 ปอนด์ มอบ +1D' },
+          { name: 'นามธรรม (ABSTRACT)', tags: 'แปรสภาพ, 1 ฉาก', desc: 'ลบคุณสมบัติของวัตถุ CAT+1 ชิ้น (ปืนยิงไม่ได้ ประตูเปิดไม่ได้) มอบ +1D' },
+          { name: 'เรียบลื่น (SMOOTH)', tags: 'แปรสภาพ, 1 ฉาก', desc: 'ลบแรงเสียดทานพื้นที่/เป้าหมายขนาด CAT ทำให้ยืนไม่ได้แต่ไถลได้ มอบ +1D' },
+          { name: 'ยุคมืด (DARK AGE)', tags: 'เสริมพลัง, พักผ่อน', desc: 'ปิดการทำงานของเทคโนโลยีสูงสุด 3 อย่าง (ไฟฟ้า/เน็ต/เครื่องยนต์/น้ำ/ล็อก/ไฟ) ในพื้นที่ CAT' },
+          { name: 'บดบัง (BLIND)', tags: 'แปรสภาพ, 1 ฉาก', desc: 'ลบเสียงและ/หรือแสงจากบุคคลหรือห้อง 1 ห้องตลอดฉาก มอบ +1D' }
+        ]
+      },
+      WHISPER: {
+        name: 'VII. WHISPER (เสียงกระซิบ)',
+        desc: 'เงาของคุณมีชีวิตและหิวโหย มันล่วงรู้ถึงอนาคต',
+        passive: { name: 'เงา (Shadow)', desc: 'มีเงามีชีวิตเดินทะลุกำแพงได้ระยะใกล้ คุยโทรจิตได้ (รับ 1 Stress ถ้าไม่ใช้พลัง)' },
+        powers: [
+          { name: 'ลางบอกเหตุ (OMEN)', tags: 'ฉับพลัน, ตนเอง', desc: 'ถามเงาว่าจะเกิดอะไรขึ้นถ้าทำ X ทอย Risk Die ล่วงหน้าและรับ +1D' },
+          { name: 'สั่นสะท้าน (SHIVER)', tags: 'เสริมพลัง, 1 ฉาก', desc: 'รับรู้ทันทีถ้าเป้าหมายอยู่ในระยะใกล้ การแกะรอยไม่ Hard และรับ +1D' },
+          { name: 'ชำแหละ (DISSECT)', tags: 'ฉับพลัน, ใกล้', desc: 'ทอย PSYCHE ถามคำถามเงา (1+ความสำเร็จ) เรื่องโกหก/อารมณ์/มาจากไหน/จะไปไหน ตอบไม่เกิน 3 คำ +1D' },
+          { name: 'การหยั่งรู้ล่วงหน้า (PRECOGNITION)', tags: 'ฉับพลัน, ตนเอง', desc: 'Flashback กลับไปเตรียมการในอดีต (ซับซ้อน 1 Stress / เกินจริง 3 Stress)' },
+          { name: 'การมีอยู่ทุกหนแห่ง (OMNIPRESENCE)', tags: 'ฉับพลัน, CAT+2', desc: 'เดินโผล่เข้าฉากของเพื่อนในระยะ CAT+2 ทอย PSYCHE เลือกสิทธิพิเศษต่อความสำเร็จ' }
+        ]
+      },
+      EDIT: {
+        name: 'VIII. EDIT (แก้ไข)',
+        desc: 'เปลี่ยนแปลงตัวคุณเอง โลก หรือผู้อื่น โดยดึงความเป็นไปได้จากความเป็นจริงอื่น',
+        passive: { name: 'ลอกเลียนแบบ (Mimic)', desc: 'ปรับเปลี่ยนรูปลักษณ์ อายุ (13-88) และหน้าตาของตัวเองได้เมื่อพักผ่อน' },
+        powers: [
+          { name: 'เครื่องแบบ (UNIFORM)', tags: 'เสริมพลัง, พักผ่อน', desc: 'ปลอมตัวเป็นอาชีพ/กลุ่มที่มีสมาชิก 5+ คนพร้อมบัตรและอุปกรณ์ครบชุด มอบ +1D' },
+          { name: 'ผิดวิสัย (ABSURD)', tags: 'คำสาป, 1 ฉาก', desc: 'สลับเสื้อผ้า/รูปลักษณ์ของเป้าหมายจำนวน CAT คนกับไทม์ไลน์อื่น ทำให้สับสน มอบ +1D' },
+          { name: 'อรรถประโยชน์ (UTILITY)', tags: 'พักผ่อน, ใกล้', desc: 'เสกวัตถุหรือพาหนะธรรมดาที่ใส่ห้องเล็กได้โดยไม่จ่าย KP (ถ้าหายาก Admin เลือก 2 เงื่อนไข)' },
+          { name: 'ตัวกรอง (FILTER)', tags: 'แปรสภาพ, 1 ฉาก', desc: '+1D ตรวจสอบห้องเล็ก ทำให้โปร่งใส ควบคุมแสง ตรึงวัตถุลอย หรือแยกชิ้นส่วนได้' },
+          { name: 'คัดลอก (COPY)', tags: 'อัญเชิญ, 1 ฉาก', desc: 'สร้างดอปเพลแกงเกอร์เชื่อฟังคำสั่งง่ายๆ (ทอย 1d6, สลายเมื่อถูกสัมผัสหรือบาดเจ็บ)' }
+        ]
+      },
+      BIND: {
+        name: 'IX. BIND (ผูกมัด)',
+        desc: 'ผูกมัดบาปที่อ่อนแอมาไว้รับใช้คุณในฐานะข้ารับใช้หรืออาวุธ',
+        passive: { name: 'การผูกมัดบาป (Sin Binding)', desc: 'มีบาปชั้นผู้น้อยระดับ CAT 0 รับใช้ ใช้ทักษะของคุณ (รับ Stress แทนมันเพื่อไม่ให้ถูกเนรเทศ)' },
+        powers: [
+          { name: 'วิญญาณฝูง (HORDE SPIRIT)', tags: 'ตนเอง, 1 ฉาก', desc: 'แปลงร่างบาปเป็นพาหนะความเร็ว CAT นั่งได้ 2 คนและร่อนได้ +1D เคลื่อนที่' },
+          { name: 'วิญญาณต้องห้าม (FORBIDDEN)', tags: 'ตนเอง, 1 ฉาก', desc: 'ขยายร่างบาปเป็นสัตว์ประหลาดขนาด CAT เพิกเฉย Stress 1 ครั้ง +1D โจมตี' },
+          { name: 'ยอมจำนน (SURRENDER)', tags: 'เสริมพลัง, พักผ่อน', desc: 'หลอมรวมบาปรับ Sin Mark ชั่วคราว (จ่าย 1 Sin เพื่อทอยสุ่มใหม่ได้ตลอด)' },
+          { name: 'วิญญาณนักล่า (HUNTER)', tags: 'ตนเอง, 1 ฉาก', desc: 'บินได้ ระยะไกลมาก มองเห็นในความมืด/ความร้อน ยืมประสาทสัมผัสบาปได้ +1D สอดแนม' },
+          { name: 'คุก (PRISON)', tags: 'อัญเชิญ, พักผ่อน', desc: 'วาดวงกลมพื้นที่ CAT ขังบาปไว้ข้างใน หรือกันบาปไม่ให้เข้า (ทนทาน 3 ขีด)' }
+        ]
+      },
+      JAUNT: {
+        name: 'X. JAUNT (ถอดจิต)',
+        desc: 'แยกกายและวิญญาณ การรับรู้และเลือดเนื้อออกจากกัน',
+        passive: { name: 'สายใยวิญญาณ (Ghostwire)', desc: 'เชื่อมโทรจิตและรับรู้อารมณ์กับผู้ยินยอม 1 คนในระยะไกลได้' },
+        powers: [
+          { name: 'สิงสู่ (POSSESSION)', tags: 'คำสาป, 1 ฉาก', desc: 'เข้าสิงมนุษย์ สัตว์ หรือศพในระยะใกล้ ใช้ทักษะของคุณในร่างเป้าหมาย' },
+          { name: 'ไกสต์ (GEIST)', tags: 'ตนเอง, 1 ฉาก', desc: 'ถอดจิตล่องหนบินทะลุกำแพงได้ระยะ CAT+1 (ร่างจริงไร้การป้องกัน)' },
+          { name: 'เส้นด้าย (THREADS)', tags: 'เสริมพลัง, พักผ่อน', desc: 'หลับตามองเห็นสิ่งมีชีวิตทะลุกำแพงและร่องรอยบาประยะ CAT (+1D แกะรอย แต่ตาบอดต่อวัตถุ)' },
+          { name: 'ผู้โดยสาร (PASSENGER)', tags: 'คำสาป, 1 ฉาก', desc: 'ดึงจิตเพื่อนที่ยินยอมเข้ามาแบ่งร่าง ใช้ทักษะของเพื่อนผ่านร่างคุณได้' },
+          { name: 'ลบหลู่ (DESECRATE)', tags: 'อัญเชิญ, ฉับพลัน', desc: 'สัมผัสตาศพเพื่อถามคำถามความจริง 3 ข้อ มอบ +1D ครั้งถัดไป' }
+        ]
+      },
+      PALACE: {
+        name: 'XI. PALACE (พระราชวัง)',
+        desc: 'สิ่งที่อยู่ภายในจิตใจของคุณคือสถานที่จับต้องได้ซึ่งสามารถไปเยือนได้',
+        passive: { name: 'สถานที่ศักดิ์สิทธิ์ (Sanctum)', desc: 'พักผ่อนในวังจิตใจ +1 ผลทอยเต๋าพักผ่อนให้ตัวเองและเพื่อน 1 คน' },
+        powers: [
+          { name: 'ห้องใต้ดิน (CELLAR)', tags: 'เสริมพลัง, ฉับพลัน', desc: 'จำลองสถานการณ์เพื่อทอย Setup ให้เพื่อนจากระยะไกล (+1D ให้การ Setup)' },
+          { name: 'ห้องสมุด (LIBRARY)', tags: 'ฟรี Burst, ฉับพลัน', desc: '+1D สืบสวน/ค้นคว้า (Admin ทอย 1d6 ต่อ 3 ข้อ: หายาก/ต้องห้าม/ผู้มีอำนาจ ออก 1 รับ 1 Stress)' },
+          { name: 'ห้องโถง (FOYER)', tags: 'อัญเชิญ', desc: 'เรียกพ่อบ้านทัลปาช่วยวิจัย (+1D) หรือสำแดงตัวจริงระยะใกล้ (2D งานบริการ)' },
+          { name: 'บาร์ (BAR)', tags: 'ฟรี Burst, 1/ฉาก', desc: 'ทอย 1d3+1 ชาร์จตอนพักผ่อน (1: ลบ 1 Stress, 2: ลบ 1 ขีดทุก Hook, 3: รักษา 1 Injury)' },
+          { name: 'ห้องรับรอง (PARLOR)', tags: 'ระยะ CAT, 1 ฉาก', desc: 'เอ่ยชื่อจริงดึงจิตหรือร่างจำลองของบุคคลในระยะ CAT เข้ามาคุยในวัง มอบ +1D' }
+        ]
+      },
+      SYMPATHY: {
+        name: 'XII. SYMPATHY (ความเชื่อมโยง)',
+        desc: 'ดึงเอาการเชื่อมต่อที่มีอยู่แต่กำเนิดต่อเครื่องมือหรือสิ่งของของมนุษย์มาใช้',
+        passive: { name: 'การสั่นพ้อง (Resonance)', desc: 'เริ่มภารกิจสุ่มวัตถุที่สั่นพ้อง (ใช้แล้ว +1D) เก็บได้สูงสุด 3 อย่าง' },
+        powers: [
+          { name: 'ขยายผล (AMPLIFY)', tags: 'อัญเชิญ, 1 ฉาก', desc: 'ยกระดับคุณสมบัติของวัตถุธรรมดาขนาด CAT สู่ระดับ CAT (รถเร็ว/ไฟสว่าง/ประตูแกร่ง)' },
+          { name: 'พันธะ (BOND)', tags: 'ตนเอง, 1 ฉาก', desc: 'เปลี่ยนของที่ถือเป็นอาวุธประชิดที่ทำลายไม่ได้และเรียกบินกลับมือได้' },
+          { name: 'อ่านความทรงจำวัตถุ', tags: 'ฉับพลัน, ประชิด', desc: 'ดูอดีตวัตถุย้อนหลัง CAT วัน ทอย PSYCHE ถามคำถาม 1+ความสำเร็จ (+1D)' },
+          { name: 'การทูต (DIPLOMACY)', tags: 'ฉับพลัน, ใกล้', desc: 'ขอร้องหรือถาม ใช่/ไม่ใช่ กับวัตถุขนาด CAT (สั่งประตูเปิด/รถสตาร์ทเอง)' },
+          { name: 'พันธมิตร (ALLIANCE)', tags: 'อัญเชิญ, 1 ฉาก', desc: 'วัตถุขนาด CAT ช่วยทอย Setup ให้เพื่อน (1d6 หรือ PSYCHE ถ้าสั่นพ้อง)' }
+        ]
+      }
     };
 
-    const DEFAULT_KIT = [
-      { id: 'dk_1', name: 'เครื่องแบบมาตรฐาน, ปลอกคอ, รองเท้า, เข็มกลัด', kp: 0, used: true },
-      { id: 'dk_2', name: 'สมุดโน้ตและปากกา', kp: 1, used: false },
-      { id: 'dk_3', name: 'สมุดไม้ขีด (20 ก้าน), ผ้าเช็ดหน้าสะอาด', kp: 1, used: false },
-      { id: 'dk_4', name: 'อาวุธประจำกาย: ปืน CAT 0, กระสุน, อาวุธประชิด', kp: 2, used: false }
+    /* =====================================================================
+     * 3B. SIN COMPENDIUM (6 SINS), SIN MARKS TABLE & CASTLE SHOP DATA
+     * ===================================================================== */
+    const SIN_COMPENDIUM = {
+      OGRE: {
+        title: 'OGRE (ยักษ์) — อารมณ์หลัก: ความสิ้นหวัง',
+        pressureName: 'PRESSURE: MIASMA (ไอพิษ)',
+        pressureDesc: 'ไอพิษลุกลามทำให้อาคารเสื่อมโทรม หมอกหนา ไฟฟ้า/เน็ตดับ ที่ระดับ 6+ CAT +1 และไอพิษปกคลุมทั้งพื้นที่',
+        attacks: 'ฟัน, กรงเล็บ, น้ำเน่าเหม็น, ของเหลวสีดำ (1: 5 Str | 2-3: 3 Str | 4+: 2 Str)',
+        severeAttack: { name: 'PULVERIZE (บดขยี้ให้แหลกลาญ)', desc: 'เริ่ม 6d6 เอาออก 1 ลูกต่อข้อที่ตอบ "ใช่" (มีคนช่วย/จับของใกล้ตัว/มีแสงหรือความร้อน/Ogre เสียสมาธิ) รับ 1 Stress ต่อเต๋า; ออก 1 = บาดเจ็บ+แขนขาแหลก; ออก 1 สองลูก = แขน/ขาขาดถาวร!' },
+        traumas: ['ใครหรืออะไรที่ผลักคุณตกลงไปในหลุมนี้?', 'ใครหรืออะไรที่รั้งคุณไว้ไม่ให้ดิ่งลงเหว?', 'สิ่งที่คุณรู้สึกอับอายที่สุดคืออะไร?'],
+        afflictions: [
+          '1. เชื้อราสีขาว: -1 เต๋าพักผ่อน ห้ามกิน/ใช้ของสิ้นเปลือง',
+          '2. แขนขาถูกแช่แข็ง: กิจกรรมที่ใช้แขน/ขามากกว่า 1 ข้างกลายเป็น Hard',
+          '3. ใกล้จะพังทลาย: ห้าม Teamwork/Setup + เพิ่มวาระถาวร "ยอมแพ้ในบางสิ่ง"',
+          '4. ปอดสีดำ: การสื่อสารด้วยคำพูดทั้งหมดกลายเป็น Hard',
+          '5. เน่าเปื่อย: รับ 1 Stress ทุกครั้งที่ Pressure เต็ม (ถ้าบาดเจ็บ = ตายทันที)',
+          '6. ความกดทับ: เพิ่มวาระถาวร "ตาย (die)"'
+        ],
+        domains: [
+          { name: '1. รูปแบบประตูที่เป็นปรปักษ์', desc: 'ลบทางเข้า/ออก/แสงใน 1 ช่วงตึก หรือส่งกลุ่มหลงในทางเดินมืดคดเคี้ยว' },
+          { name: '2. การมองไม่เห็นสิ่งต่างๆ', desc: 'ล่องหนในความมืด (Hard ถ้าไม่ส่องไฟ) / ดับไฟทั้งหมดแล้วถามว่าเห็นอะไรในความมืด (+1 Stress)' },
+          { name: '3. การบดขยี้ของฟันเฟือง', desc: 'มอบ Affliction "ความสิ้นหวัง" (เลือกเพื่อน 1 คน ถ้าเขาทอยพลาดคุณรับ 1 Stress)' },
+          { name: '4. ก้อนเนื้ออันน่าสะอิดสะเอียน', desc: 'ฟื้น 1 ขีดเมื่อ Risk=1 และรับขีด Execution -1 เว้นแต่โดนไฟ/กรด' },
+          { name: '5. สถานที่แห่งเนื้อ', desc: 'สัมผัสสิ่งของละลายเป็นเมือก, ลดเต๋ารักษา -1, มอบ Hook เน่าเปื่อย' },
+          { name: '6. แส้เรียกขานเจ้าว่าพี่น้อง', desc: 'สร้าง Trace "Crusher" (6 ขีด) จากความอับอายของผู้ปัดเป่า 1 คน' },
+          { name: '7. ที่ที่คุณคู่ควร', desc: 'มุดโคลนโผล่ระยะใกล้ และเปลี่ยนสภาพอากาศเป็นพายุหนาวจัด' },
+          { name: '8. ความทุกข์ทรมาน', desc: 'มอบ Affliction "จมดิ่ง" (3 ครั้ง/ล่า Admin ถามว่าใจอยู่กับสิ่งนี้ไหม: ใช่ +1D/+1d3+1 Str, ไม่ 0D/+1 Burst)' }
+        ]
+      },
+      IDOL: {
+        title: 'IDOL (รูปเคารพ) — อารมณ์หลัก: ความปรารถนา',
+        pressureName: 'PRESSURE: CULT (ลัทธิ)',
+        pressureDesc: 'แอบเพิ่ม NPC ที่ผู้เล่นเคยเจอเข้าลัทธิทุกครั้งที่ Pressure เพิ่ม ที่ระดับ 6+ CAT +1 และ NPC ทุกคนกลายเป็นสาวก',
+        attacks: 'ใบมีดคมกริบ, ปืน, กรงเล็บยืดหยุ่น, คำสั่งเสียงพลังจิต (1: 5 Str | 2-3: 3 Str | 4+: 2 Str)',
+        severeAttack: { name: 'MARRIAGE (การแต่งงาน)', desc: 'เริ่ม 6d6 เอาออกต่อข้อ "ใช่" (อยู่ไกล/มีความรัก/ผู้ช่วยแคร์คุณ/Idol เสียสมาธิ) ออก 1 = ตอบว่าปรารถนาใครในทีมแล้วหลอมเนื้อเยื่อติดกัน (ต้อง Teamwork เท่านั้น); ไม่มีใคร = Injury+สลบ' },
+        traumas: ['ความฝันของคุณคืออะไร?', 'ทำไมคุณถึงล้มเลิกความฝันของคุณ?', 'ทำไมคุณถึงคิดว่าตัวคุณไม่สามารถเป็นที่รักได้?'],
+        afflictions: [
+          '1. หลงใหล: เลือกเพื่อน 1 คน หากลงมือโดยไม่มี Setup/Teamwork จากเขา รับ 1 Stress',
+          '2. ยึดตัวเองเป็นศูนย์กลาง: รับ 2 Stress หากเข้าร่วม Teamwork/Setup',
+          '3. นิทราสีม่วง: ทอยเต๋าพักผ่อนได้ตลอด แต่จะหลับจนกว่า Pressure เพิ่ม',
+          '4. หึงหวงรุนแรง: เลือกเพื่อน 1 คน ถ้าเขาทอยได้ 6 คุณรับ 1 Stress + วาระ "อย่าให้ใครโดดเด่นกว่า"',
+          '5. หลงตัวเอง: พลังใส่ตัวเอง +1 CAT / พลังใส่เพื่อน -1 CAT',
+          '6. ความต้องการ: เพิ่มวาระถาวร "แสดงให้ใครบางคนเห็นว่าคุณคู่ควร"'
+        ],
+        domains: [
+          { name: '1. ของเล่นสำหรับมนุษย์', desc: 'สาวก +1 ขีดประหาร และมอบ Affliction "ตุ๊กตาสะสม" (แขนขัดขวางตัวเอง)' },
+          { name: '2. ยกระดับมวลชน', desc: 'สร้าง Trace "อัครสาวก" (4 ขีด) ที่ฟื้นขีดให้พวกพ้องได้' },
+          { name: '3. โอบกอดเหล่าที่รัก', desc: '1 ครั้ง/ฉาก โอนความเสียหาย Execution ไปให้สาวกแทน และมอง/พูดผ่านสาวกได้' },
+          { name: '4. เลือดเนื้ออันอ่อนนุ่ม', desc: 'ปลอมตัวเป็น NPC ที่กำลังคุยอยู่ หรือก๊อปปี้ร่างผู้ปัดเป่า (ทอย 1-2 โจมตีโดนเพื่อนแทน)' },
+          { name: '5. เงาร่างที่ประตู', desc: 'ตอน Rest ทอย 1d6 ออก 1 ติด Affliction / บังคับ Rest ที่ผลเต๋าเป็น 1 ทั้งหมด' },
+          { name: '6. แย่งชิงโสตประสาท', desc: 'พูดเปลี่ยนคนเป็นสาวกทันที หรือเอ่ยคำต้องห้ามทำให้หูหนวก (+2 Stress)' },
+          { name: '7. ความรุ่งโรจน์', desc: 'แปลงร่างเจิดจ้า (ต้องรับ 1 Stress เมื่อโจมตีหรือเบือนหน้าหนีเป็น Hard)' },
+          { name: '8. ริมฝีปากเทพเจ้าผู้กระซิบ', desc: 'สาวกติดปืน+เกราะ (+1 Str/+1 ขีด) และตั้งยันต์ Exposure 10 ขีด (เต็ม = ไม่ได้ Scrip)' }
+        ]
+      },
+      HOUND: {
+        title: 'HOUND (สุนัขล่าเนื้อ) — อารมณ์หลัก: การแก้แค้น',
+        pressureName: 'PRESSURE: GRUDGE (ความอาฆาตแค้น)',
+        pressureDesc: 'ตั้งเป้าหมายแค้น 3 คน เมื่อ Pressure เพิ่มจะไล่ฆ่าทีละคน ที่ระดับ 6+ CAT +1 และเพิ่มผู้ปัดเป่าทุกคนเข้าบัญชีแค้น',
+        attacks: 'ฟันแหลมคม, กรงเล็บใบมีด, เดือยกระดูก, อาวุธโชกเลือด (1: 5 Str | 2-3: 3 Str | 4+: 2 Str)',
+        severeAttack: { name: 'APOPLEXY (คลุ้มคลั่ง)', desc: 'เริ่ม 5d6 เอาออกต่อข้อ "ใช่" (มีดาบ/เยือกเย็น/มีโล่/Hound เสียสมาธิ) จับแยกกลุ่มแล้วรัวโจมตี: 1 Str ต่อเต๋า; ออก 1 = +2 Str และโดนถลกผิวหนังเป็นแผลเป็นถาวร' },
+        traumas: ['ใครที่ทำผิดต่อคุณ?', 'คุณถูกทำผิดด้วยอย่างไร?', 'อะไรที่คุณไม่เต็มใจที่จะเสียสละ?'],
+        afflictions: [
+          '1. ความโกรธเกรี้ยวสีเลือด: +1D โจมตี/รุนแรง แต่รับ 1 Stress เมื่อทำอย่างอื่น',
+          '2. เลือดออกตา: ยอมรับ 1d3 Stress เพื่อรับ 1 Psyche Burst ได้',
+          '3. ไข้ปมประสาท: ทอยเต๋าพักผ่อนลดลง 1 ลูก',
+          '4. ความขุ่นเคืองเดือดดาล: ใช้ความรุนแรงกับมนุษย์ลด 2d3 Sin จบภารกิจ + วาระ "ให้มนุษย์ชดใช้"',
+          '5. กลิ่นคาวเลือด: เมื่อเพื่อนบาดเจ็บ รับ 1 Burst + วาระ "ลิ้มรสเลือด"',
+          '6. แรงกระตุ้น: เพิ่มวาระถาวร "ฆ่า (kill)"'
+        ],
+        domains: [
+          { name: '1. สิ่งสั่นสะท้านทะลุโถงมืด', desc: 'กินความกลัวมนุษย์ (-1 ขีดรับ, +1 Str โจมตี) ผู้ปัดเป่าต้องรับ 1 Str ก่อนตีมัน' },
+          { name: '2. หัวเราะเยาะความเปราะบาง', desc: 'ทอย 1-2 ลดขีดที่โดนเหลือ 1 (ยกเว้น Setup/Teamwork) อาวุธธรรมดาตีไม่เข้า' },
+          { name: '3. การจับตาดูของสุนัขล่าเนื้อ', desc: 'สะกดรอยผู้ปัดเป่า 1 คน (3 ครั้ง/ล่า +1 Str) และได้ Free Reaction เปิดฉากใส่คนนั้น' },
+          { name: '4. ทำลายล้างคนชั่วช้า', desc: 'โจมตีระยะไกลด้วยปืน, ยิงกดดัน และ Risk=1 ดูดกลืนปืนทั้งหมดในพื้นที่เพื่อฮีล 1 ขีด' },
+          { name: '5. ขุนเลี้ยงความโกรธเกรี้ยว', desc: 'ฆ่ามนุษย์ฮีล 1 ขีด / ฆ่าเป้าหมายแค้นเพิ่ม Execution +2 / ฆ่าครบทุกคน +1 Str ทุกท่า' },
+          { name: '6. ก่นด่าสวรรค์', desc: 'มนุษย์ทั้งหมดไม่เป็นมิตร / ผู้ปัดเป่าทะเลาะกันเองห้าม Teamwork แต่ได้ +1 XP' },
+          { name: '7. น้ำหนักแห่งความตาย', desc: 'รับขีด Execution -1 ตลอดจนกว่าจะโดนจุดอ่อน (1.เงิน 2.เหล็ก 3.ร้อนจัด 4.เย็นจัด 5.น้ำ 6.แดด)' },
+          { name: '8. ชโลมเหล็กกล้าด้วยเลือด', desc: 'มอบ Affliction "ความอาฆาตติดต่อ" (+1D โจมตี แต่รับ Stress +1 จากทุกแหล่ง)' }
+        ]
+      },
+      CENTIPEDE: {
+        title: 'CENTIPEDE (ตะขาบ) — อารมณ์หลัก: ความเกลียดชัง',
+        pressureName: 'PRESSURE: INFESTATION (การแพร่ระบาด)',
+        pressureDesc: 'ผู้ปัดเป่าทุกคนได้เซรุ่มแก้พิษฟรี 1 โดส (1 KP) ทุก Pressure ประชากรกลายพันธุ์ 10% ที่ระดับ 6+ สูญเสีย 90% และ CAT +1',
+        attacks: 'เขี้ยวพิษ, กรงเล็บจำนวนมาก, ร่างคดเคี้ยว, พ่นพิษแรงดันสูง (1: 5 Str | 2-3: 3 Str | 4+: 2 Str)',
+        severeAttack: { name: 'VITRIOL (กรดกำมะถัน)', desc: 'เริ่ม 6d6 เอาออกต่อข้อ "ใช่" (เคลื่อนที่เร็ว/ผู้ช่วยดึงตัวได้/ให้อภัยโฮสต์ได้/Centipede เสียสมาธิ) ออก 1 = Injury+แผลเป็นกรด; ออก 1 สองลูก = ตายทันที หรือ Sin Overflow!' },
+        traumas: ['คุณกำลังพยายามหลบหนีจากอะไร?', 'คุณเกลียดอะไรมากที่สุดในความเป็นมนุษย์?', 'สิ่งที่คุณเสียใจที่สุดคืออะไร?'],
+        afflictions: [
+          '1. เดือดดาล: เลือกเพื่อน 1 คน ทุกครั้งที่เขาทอยได้ 6 คุณรับ 1 Stress',
+          '2. แขนขาเนื้อตาย: แขน/ขาเริ่มเน่า กิจกรรมที่ใช้ส่วนนั้นกลายเป็น Hard',
+          '3. เสื่อมสภาพจากกรด: ลบ 1d3 KP ทันที และลบอีก 1 ทุกครั้งที่พักผ่อน',
+          '4. ความแปลกแยก: เพิ่มวาระถาวร "เพิกเฉยต่อคำร้องขอความช่วยเหลือ"',
+          '5. สมองรังผึ้ง: การค้นคว้าและสืบสวนกลายเป็น Hard',
+          '6. ปล่อยให้มันจบลง: เพิ่มวาระถาวร "ฆ่าโดยไม่จำเป็น"'
+        ],
+        domains: [
+          { name: '1. ผู้แจ้งข่าวแห่งพิษร้าย', desc: 'ฝูงพ่นพิษระยะใกล้ / บอสพ่นระยะไกลมาก + Affliction ไข้ตาบอด' },
+          { name: '2. พังทลายสู่ครรภ์มืด', desc: 'พื้นที่กัดกร่อนเสี่ยงถล่ม ของธรรมดาพังเมื่อ Rest โครงสร้างพัง 10% ต่อ Pressure' },
+          { name: '3. อัศวินแห่งความเน่าเปื่อย', desc: 'เพิ่ม Trace "Juggernaut" (3/5 ขีด) สวมเกราะกันอาวุธธรรมดา+พ่นหมอกกรด' },
+          { name: '4. กลิ้งหล่นลงขุมนรก', desc: 'แพร่ระบาดคูณสอง (20%/Pressure) NPC ที่เจอทอย 1-3 แอบโดนกัดแล้ว' },
+          { name: '5. ลูกๆ คลานเงียบเชียบ', desc: 'เพิ่ม Trace "Stalkers" คู่ (3/5 ขีด) กึ่งล่องหน ตีคนอยู่คนเดียว +1 Str' },
+          { name: '6. ณ แก่นแท้ ความเน่าคลี่ขยาย', desc: 'เมื่อ Execution เต็ม ลดลง 4 ขีดเข้าเฟสสุดท้าย (ทอย Risk 2 ลูกเลือกต่ำสุด) 1 รอบแล้วพ่ายแพ้' },
+          { name: '7. ซ่อนมีดในกำแพงอ่อนนุ่ม', desc: 'วางกับดักเนื้อเยื่อในฉากถัดไป และ Risk=1 ในฉากปะทะกับดักทำงานเพิ่ม' },
+          { name: '8. ผูกมิตรกับโรงฆ่าสัตว์', desc: 'ฆ่าพลเรือนต่อหน้าเพิ่ม Execution +1 (สูงสุด 4) / จับผู้รอดชีวิตเป็นตัวประกัน' }
+        ]
+      },
+      TOAD: {
+        title: 'TOAD (คางคก) — อารมณ์หลัก: การหมกมุ่นมัวเมา',
+        pressureName: 'PRESSURE: HOARD (การสะสม)',
+        pressureDesc: 'ขโมยของใหญ่ขึ้นเรื่อยๆ (0-2: เงิน/รถ | 3-4: มหาศาล | 5+: ทั้งร้าน/เรือยอร์ช) ที่ระดับ 6+ ขโมยนามธรรมได้และ CAT +1',
+        attacks: 'หมัด/ลูกเตะบดขยี้, ลิ้นกล้ามเนื้อ, พ่นเลือดแรงดันสูงจากตา (1: 5 Str | 2-3: 3 Str | 4+: 2 Str)',
+        severeAttack: { name: 'GRAND FINESSE (แคล่วคล่องขั้นสุด)', desc: 'เริ่ม 6d6 เอาออกต่อข้อ "ใช่" (ยอมรับพลังตัวเอง/เพื่อนแตะตัวได้/ยอมเสียอุปกรณ์ที่ติ๊กไว้/Toad เสียสมาธิ) ออก 1 = ขโมยพลังจิตกลายเป็นเงา 3 ขีด (หรือ 5 ขีดถ้าออก 1 สองลูก) วิ่งหนี!' },
+        traumas: ['คุณสมควรได้รับอะไรที่ถูกปฏิเสธไม่ให้คุณได้รับ?', 'ในขณะที่คุณกำลังอดอยาก ใครกำลังเฉลิมฉลองกินเลี้ยงอยู่?', 'คุณขีดเส้นแบ่งขอบเขตไว้ตรงไหน?'],
+        afflictions: [
+          '1. ใจลอย: ทุกครั้งที่ทอย Risk ได้ 1 ลบ 1 KP',
+          '2. โรคผอมแห้ง: ลด Max Stress -1 ทุกครั้งที่ Rest (เหลือ 0 = ตายทันที)',
+          '3. ความอดอยาก: ทุกการกระทำ Hard จนกว่าจะจ่าย 1 KP เพื่อกินอาหาร (รีเซ็ตหลัง Rest)',
+          '4. มือบอน: 1 ครั้ง/ฉาก ขโมยของรับ +1 Burst และ +1d3 Sin + วาระ "ขโมย"',
+          '5. ปรารถนาในความฝัน: เมื่อ Pressure เพิ่ม จ่าย 1 Burst หรือรับ 2 Stress',
+          '6. ความต้องการ: เพิ่มวาระถาวร "เอามากกว่าที่คุณจำเป็นต้องใช้"'
+        ],
+        domains: [
+          { name: '1. โรงแรมสำหรับหนึ่งท่าน', desc: 'ดูดผู้ปัดเป่าขังในกระเพาะ (+1 Str ก่อนลงมือทุกครั้ง) หรือลักพาตัว NPC นอกฉาก' },
+          { name: '2. ชโลมฝ่ามือ', desc: 'อาเจียนเมือกเหนียว/ลื่นคลุมทั้งห้อง เคลื่อนไหวทอย Risk 2 ลูกเลือกต่ำสุด' },
+          { name: '3. การมอบของขวัญ', desc: 'ขย้อนของสุ่ม (1.รถ 2.ระเบิด 3.อาวุธ 4.ยา 5.ทอง 6.เหล้า) + สุ่มขนาด 1d3' },
+          { name: '4. สวาปามผืนโลก', desc: 'ขุดทะลุหิน, ตีศัตรูที่เสียสมดุล +1 Str, กลืนพื้นที่ CAT ทำ 2d3 Stress' },
+          { name: '5. มือไว (Sticky Fingers)', desc: 'เมื่อทำ Stress สำเร็จ บังคับเสีย 1 KP หรือฉกอุปกรณ์ไป 1 ชิ้น' },
+          { name: '6. นักหลบหลีกเจ้าเล่ห์', desc: '3 ครั้ง/ล่า Flashback แผนสำรอง ทอย 3d6 หน้า 3+ ทำ 1 Str หรือลดความเสียหายที่โดน' },
+          { name: '7. ผู้คุมสวนสัตว์ขนาดเล็ก', desc: 'ขย้อนมนุษย์ที่ล้างสมองมารับใช้ หรือเรียก Toadspawn 1 ขีดในฉากปะทะ' },
+          { name: '8. ศัตรูผู้ส่องประกาย', desc: 'เปลี่ยนสสารเป็นทอง/อัญมณี + Affliction สัมผัสไมดาส (จบ Rest รับ 3 Str ตายเป็นรูปปั้น)' }
+        ]
+      },
+      LORD: {
+        title: 'LORD (จ้าว) — อารมณ์หลัก: ความกลัว',
+        pressureName: 'PRESSURE: KINGDOM (อาณาจักร)',
+        pressureDesc: 'สร้างความเป็นจริงคู่ขนานขยายตัวทับโลกจริงทุกครั้งที่ Pressure เพิ่ม ที่ระดับ 6+ กลืนพื้นที่สืบสวนทั้งหมดและ CAT +1',
+        attacks: 'ใบมีดส่องประกาย, ถุงมือเกราะ, อาวุธยุคกลาง, ลำแสงไฟระยะไกล (1: 5 Str | 2-3: 3 Str | 4+: 2 Str)',
+        severeAttack: { name: 'JUDGEMENT (การพิพากษา)', desc: 'เริ่ม 6d6 เอาออกต่อข้อ "ใช่" (บริสุทธิ์จากอาชญากรรม/ไม่โกหกขี้โกง/ใช้ชีวิตตามอุดมการณ์/Lord เสียสมาธิ) รับ 1 Str ต่อเต๋า; ทุกหน้า 1 รับเพิ่ม 1d6 Sin!' },
+        traumas: ['คุณสูญเสียอะไรไป?', 'อะไรคือสิ่งสำคัญที่สุดที่คุณอยากจะแก้ไขเกี่ยวกับโลกใบนี้?', 'คุณเสียใจที่ต้องทิ้งใครไว้เบื้องหลังเมื่อคุณก้าวขึ้นสู่อาณาจักรของคุณ?'],
+        afflictions: [
+          '1. ควบคุมความเป็นจริง: ต้องจ่าย 1 Stress เพื่อใช้ KP ในอาณาจักร',
+          '2. ความเจ็บปวดจากการสูญเสีย: เมื่อ Lord/โฮสต์เจ็บ คุณรับ 1 Stress ด้วย',
+          '3. ติดเชื้ออาณาจักร: ลบ 1 KP เมื่อ Pressure เพิ่ม แล้วเสกของปลอบใจโผล่มา',
+          '4. ผู้ขอติดรถ: นับว่าอยู่ในอาณาจักรเสมอสำหรับพลังของ Lord',
+          '5. ยินดีต้อนรับกลับบ้าน: +1 Max Burst ในอาณาจักร แต่ใช้พลังภายนอกไม่ได้',
+          '6. ผู้ผดุงความยุติธรรม: เพิ่มวาระถาวร "ลงโทษความชั่วร้าย"'
+        ],
+        domains: [
+          { name: '1. ข้อบังคับแห่งการเนรมิต', desc: 'เสกอาคาร กลับแรงโน้มถ่วง เปลี่ยนอากาศ และสลายพลังอัญเชิญ/คำสาปในอาณาจักร' },
+          { name: '2. ข้อบังคับแห่งความเหนือกว่า', desc: 'เปลี่ยนท่ายืนทุกรอบ: มีเกียรติ (Teamwork โดน 1 Str), ตะลุมบอน (ฉายเดี่ยว Hard), ดวล (1 คนตี +2 คนอื่น -1)' },
+          { name: '3. ข้อบังคับแห่งการเนรเทศ', desc: 'มอบ Affliction "ถูกเนรเทศ" (ทะลุกำแพงได้แต่จับของ Hard, Pressure เพิ่มโดน 1 Str ตาย=หายสาบสูญ)' },
+          { name: '4. ข้อบังคับแห่งการควบคุม', desc: 'ตั้งกฎห้าม 3 ข้อในอาณาจักร (สบถ/เอ่ยชื่อ/โชว์ผิว/กินดื่ม/แตะตัว/ไม่สวดมนต์) แหกกฎรับ 1d3 Str' },
+          { name: '5. ข้อบังคับแห่งความทรงจำ', desc: 'ย้อนยุคเทคโนโลยีทั้งหมดในอาณาจักร (ปืนกลายเป็นหน้าไม้ GPS เป็นแผนที่กระดาษ)' },
+          { name: '6. ข้อบังคับแห่งการเล่าเรื่อง', desc: '3 ครั้ง/ล่า ยกเลิกผลทอยเต๋าผู้เล่น (ให้ 1 Burst ทอยใหม่ หรือยอมแพ้รับอีก 1d3 Burst)' },
+          { name: '7. ข้อบังคับแห่งความสอดคล้อง', desc: 'สุ่มยัดบทบาท 1d6 (ชาวนา/นักบวช/โจร/ปราชญ์/อัศวิน/ขุนนาง) พร้อมข้อห้าม' },
+          { name: '8. ข้อบังคับแห่งดาบเพลิง', desc: 'มี Trace "ผู้พิทักษ์" (3+CAT ขีด) หุ้มเกราะ จับโกหกได้ 100% เกิดใหม่เมื่อ Pressure เพิ่ม' }
+        ]
+      }
+    };
+
+    const SIN_MARKS_TABLE = {
+      1: {
+        part: 'ดวงตา (EYES)',
+        abilities: [
+          'ซูมสายตามองเห็นได้ชัดเจนไกลสุดถึงระยะไกลมาก',
+          'มองทะลุกำแพงและสสารไม่มีชีวิตได้ในระยะใกล้',
+          'หลับตาสัมผัสอารมณ์คนใกล้เคียง (1 ครั้ง/ภารกิจ +1D)',
+          '1 ครั้ง/ภารกิจ จ้องตามนุษย์ทำให้เป็นอัมพาตชั่วขณะ',
+          'มองเห็นชัดเจนในความมืดและสภาพอากาศเลวร้าย',
+          '+1D ทักษะ Surveillance (สอดแนม) ทะลุเป็น 4D ได้'
+        ]
+      },
+      2: {
+        part: 'ขากรรไกร (JAW)',
+        abilities: [
+          'พ่นพิษสีดำระยะใกล้ (อาวุธระยะไกลเทียบเท่าปืนพก)',
+          'รับ 1d3 Sin เพื่อทอยเต๋าใหม่ในการเจรจา/พูดคุย',
+          'กระซิบข้อความไม่เกิน 6 คำตามสายลมได้ระยะไกล',
+          '+1D เมื่อเจรจา ออกคำสั่ง หรือโน้มน้าวมนุษย์',
+          '1 ครั้ง/ภารกิจ ออกคำสั่ง 1 คำให้มนุษย์ทำตามทันที',
+          '+1D ทักษะ Authority (อำนาจบารมี) ทะลุเป็น 4D ได้'
+        ]
+      },
+      3: {
+        part: 'แผ่นหลังหรือหน้าอก (BACK/CHEST)',
+        abilities: [
+          'ทอยเต๋าพักผ่อนเพิ่ม 1 ลูก แต่รับ Sin เท่าจำนวนแต้มที่ทอยได้',
+          'ไม่ต้องหายใจ ภูมิคุ้มกันพิษธรรมดาและแอลกอฮอล์',
+          '+1 KP สูงสุด (Max KP)',
+          'ทอย 1d6 เมื่อรับ Injury หากได้ 6 เพิกเฉยอาการบาดเจ็บนั้น',
+          'ลบ 1 Stress อัตโนมัติเมื่อ Pressure เพิ่มขึ้น',
+          '+1D ทักษะ Conditioning (ปรับสภาพร่างกาย) ทะลุเป็น 4D ได้'
+        ]
+      },
+      4: {
+        part: 'แขนหรือมือ (ARMS/HANDS)',
+        abilities: [
+          'รับ 1d3 Sin เพื่อยกระดับพละกำลังกายภาพธรรมดาสูงสุดถึง CAT 3',
+          '1 ครั้ง/ภารกิจ ซ่อนอาวุธหรือไอเท็ม 1 ชิ้นไว้ในเนื้อหนัง',
+          '1 ครั้ง/ภารกิจ นิ้วนางสัมผัสละลายสสารขนาด 1 ห้องเป็นโคลนดำ',
+          '1 ครั้ง/ภารกิจ รับ 1d3+1 Sin เปลี่ยนแขนเป็นอาวุธเหนือธรรมชาติ 1 ฉาก',
+          'รับ 1d3 Sin ทอยเต๋า Force หรือ Interfacing ใหม่',
+          '+1D ทักษะ Force (พละกำลัง) ทะลุเป็น 4D ได้'
+        ]
+      },
+      5: {
+        part: 'ผิวหนัง เส้นผม หรือขา (SKIN/LEGS)',
+        abilities: [
+          'รับ 1d3 Sin กระโดดขึ้นที่สูงระดับ CAT โดยไม่ต้องทอยเต๋า',
+          'ใช้เนื้อหนังเปลือยเดินหรือปีนบนกำแพงได้เหมือนพื้นราบ',
+          '+1D เมื่อวิ่งเต็มฝีเท้าบนพื้นที่เปิดโล่ง',
+          'รับ 1 Sin ร่อนในอากาศระยะสั้นจากที่สูง',
+          'รับ 1d3 Sin ล่องหนจากการมองเห็นของมนุษย์ตลอดการกระทำ',
+          '+1D ทักษะ Covert (ลอบเร้น) ทะลุเป็น 4D ได้'
+        ]
+      }
+    };
+
+    const CASTLE_SHOP_ITEMS = [
+      { id: 'shop_wpn', cat: 'อาวุธประจำกาย', name: 'อัปเกรดอาวุธประจำกาย (+1 CAT สูงสุด CAT 3)', cost: 3, kp: 0, special: 'upgradeWeapon', desc: 'อัปเกรดทั้งปืนและอาวุธประชิดพร้อมกัน' },
+      { id: 'shop_qlip', cat: 'ยา / เรื่องลี้ลับ', name: 'คลิปปอธ (Qlippoth) [สิ้นเปลือง]', cost: 2, kp: 1, desc: 'บดขยี้เพื่อฟื้นฟู Psyche Burst 3 หน่วย' },
+      { id: 'shop_gherb', cat: 'ยา / เรื่องลี้ลับ', name: 'สมุนไพรสีเขียว (Green Herb) [สิ้นเปลือง]', cost: 2, kp: 1, desc: 'รักษา Stress 1d3 หน่วย (สมาธิ)' },
+      { id: 'shop_rherb', cat: 'ยา / เรื่องลี้ลับ', name: 'สมุนไพรสีแดง (Red Herb) [สิ้นเปลือง]', cost: 3, kp: 2, desc: 'รักษา Stress 2d3+1 หน่วย (สมาธิ)' },
+      { id: 'shop_adren', cat: 'ยา / เรื่องลี้ลับ', name: 'ยาอะดรีนาลิน (Adrenal Pill) [สิ้นเปลือง]', cost: 2, kp: 1, desc: 'รักษา Stress 2d3 แต่ลด Max Stress -1 ตลอดภารกิจ' },
+      { id: 'shop_ymir', cat: 'ยา / เรื่องลี้ลับ', name: 'เมล็ดต้นอิมเมียร์ [สิ้นเปลือง]', cost: 4, kp: 2, desc: 'จ่ายเต๋าพักผ่อน 2 ลูกเพื่อรักษา Injury 1 อย่าง' },
+      { id: 'shop_bblood', cat: 'ยา / เรื่องลี้ลับ', name: 'ยาสีเลือดดำ (ชุบชีวิต) [สิ้นเปลือง]', cost: 4, kp: 2, desc: 'ชุบชีวิตผู้ปัดเป่าที่ตายในฉากเดียวกัน (ฟื้นพร้อม 2 Injury)' },
+      { id: 'shop_wbody', cat: 'ยา / เรื่องลี้ลับ', name: 'ร่างสีขาว (White Body) [สิ้นเปลือง]', cost: 2, kp: 1, desc: 'ลบล้าง Affliction 1 อย่าง' },
+      { id: 'shop_bbody', cat: 'ยา / เรื่องลี้ลับ', name: 'ร่างสีดำ (Black Body) [สิ้นเปลือง]', cost: 3, kp: 1, desc: 'ลด Sin 3d3 แต่ลดเพดาน Sin Overflow ถาวร -1' },
+      { id: 'shop_salt', cat: 'ยา / เรื่องลี้ลับ', name: 'เกลือต้องคำสาป [สิ้นเปลือง]', cost: 2, kp: 1, desc: 'โปรยกันมนุษย์เข้าห้องจนกว่า Pressure จะเพิ่ม' },
+      { id: 'shop_ambro', cat: 'ยา / เรื่องลี้ลับ', name: 'แอมโบรเซีย (Ambrosia) [สิ้นเปลือง]', cost: 4, kp: 2, desc: '+1 Max และ Current Burst ตลอดภารกิจ' },
+      { id: 'shop_phone', cat: 'อุปกรณ์ภาคสนาม', name: 'โทรศัพท์มือถือส่วนตัว', cost: 1, kp: 0, desc: 'สื่อสารส่วนตัว (จ่าย 3 Scrip สำหรับรุ่นต่อเน็ตได้)' },
+      { id: 'shop_cash', cat: 'อุปกรณ์ภาคสนาม', name: 'บัตรเงินสด (Cash Card)', cost: 1, kp: 0, desc: 'เงินใช้จ่ายเบ็ดเตล็ดในโลกมนุษย์' },
+      { id: 'shop_field', cat: 'อุปกรณ์ภาคสนาม', name: 'ชุดอุปกรณ์ภาคสนาม (Field Kit)', cost: 4, kp: 1, desc: 'ผ้าคลุมกันฝน, กล้องส่องทางไกล, อาหารยังชีพ, เต็นท์' },
+      { id: 'shop_mon', cat: 'อุปกรณ์ภาคสนาม', name: 'ชุดผู้เฝ้าระวัง (Monitor Kit)', cost: 4, kp: 1, desc: 'วิทยุสื่อสาร, ไฟฉายหนัก, กระบองไฟฟ้า, ระเบิดแสง (2 KP)' },
+      { id: 'shop_morgue', cat: 'อุปกรณ์ภาคสนาม', name: 'ชุดห้องเก็บศพ (Morgue Kit)', cost: 4, kp: 1, desc: 'แว่นขยาย, มีดผ่าตัด, ยาแก้พิษ, หน้ากากช่วยหายใจ' },
+      { id: 'shop_driver', cat: 'อุปกรณ์ภาคสนาม', name: 'ชุดคนขับรถ (Driver Kit)', cost: 8, kp: 1, desc: 'เข้าถึงรถยนต์นั่งได้ 4 คน (ทนทาน 4 ขีด)' },
+      { id: 'shop_indulg', cat: 'สวัสดิการ CASTLE', name: 'สิ่งล่อใจที่ได้รับอนุมัติ [สิ้นเปลือง]', cost: 1, kp: 0, desc: 'บุหรี่/กาแฟ/ขนม: ทอยเต๋าพักผ่อนเพิ่ม 1 ลูก' },
+      { id: 'shop_meal', cat: 'สวัสดิการ CASTLE', name: 'แผนอาหารระดับ B (+1 Max KP)', cost: 4, kp: 0, special: 'maxKp', desc: 'เพิ่มแต้มอุปกรณ์สูงสุด +1 ถาวร' },
+      { id: 'shop_room', cat: 'สวัสดิการ CASTLE', name: 'ห้องส่วนตัว (CAT 3+ / +1 Max Stress)', cost: 8, kp: 0, desc: 'สิทธิพิเศษห้องพักส่วนตัว' }
     ];
 
     /* =====================================================================
@@ -1184,11 +1942,14 @@
             roomCode,
             passcode,
             createdAt: Date.now(),
-            sin: { name: 'Unnamed Sin', type: 'OGRE', cat: 1, notes: '' },
+            sin: { name: 'Unnamed Sin', type: 'OGRE', cat: 1, notes: '', selectedDomains: [] },
             tension: 0,
             pressure: 0,
             executionSlashes: 0,
             customTalismans: [],
+            clues: [],
+            handout: null,
+            conflict: { active: false, round: 1, acted: {} },
             traumas: [
               { id: 't1', question: 'ใครหรืออะไรที่ผลักคุณตกลงไปในหลุมนี้?', answer: '(Admin กรอกคำตอบลับ)', revealed: false, used: false },
               { id: 't2', question: 'ใครหรืออะไรที่รั้งคุณไว้ไม่ให้ดิ่งลงเหว?', answer: '(Admin กรอกคำตอบลับ)', revealed: false, used: false },
@@ -1266,9 +2027,11 @@
         roomCode,
         playerId,
         name,
+        avatarUrl: '',
         xid: 'X-' + String(Math.floor(100 + Math.random() * 900)),
         role: 'exorcist',
         cat: 1,
+        weaponCat: 0,
         missionsSurvived: 0,
         skills,
         stress: 0,
@@ -1287,6 +2050,7 @@
         xp: 0,
         advances: 0,
         scrip: 0,
+        maxKitPoints: 5,
         kitPoints: 5,
         kitItems: JSON.parse(JSON.stringify(DEFAULT_KIT)),
         updatedAt: Date.now()
@@ -1342,14 +2106,35 @@
         (snap) => {
           if (!snap.exists()) return;
           const raw = snap.val();
+          const newPressure = Number(raw.pressure || 0);
+          if (prevPressureVal !== null && newPressure > prevPressureVal) {
+            SFX.alert();
+          }
+          prevPressureVal = newPressure;
+
           state.roomData = {
             ...raw,
+            sin: {
+              name: 'Unnamed Sin',
+              type: 'OGRE',
+              cat: 1,
+              notes: '',
+              ...(raw.sin || {}),
+              selectedDomains: Array.isArray(raw.sin?.selectedDomains)
+                ? raw.sin.selectedDomains
+                : (raw.sin?.selectedDomains ? Object.values(raw.sin.selectedDomains) : [])
+            },
             customTalismans: Array.isArray(raw.customTalismans) ? raw.customTalismans : (raw.customTalismans ? Object.values(raw.customTalismans) : []),
             traumas: Array.isArray(raw.traumas) ? raw.traumas : (raw.traumas ? Object.values(raw.traumas) : []),
+            clues: Array.isArray(raw.clues) ? raw.clues : (raw.clues ? Object.values(raw.clues) : []),
+            conflict: raw.conflict || { active: false, round: 1, acted: {} },
+            handout: raw.handout || null,
             logs: Array.isArray(raw.logs) ? raw.logs : (raw.logs ? Object.values(raw.logs) : []),
           };
           renderHuntBoard();
+          renderPartyRoster();
           renderRollLogs();
+          handleIncomingHandout(state.roomData.handout);
           if (state.role === 'admin') renderAdminPanel();
         },
         (err) => {
@@ -1460,7 +2245,12 @@
         btn.className = `talisman-box w-7 h-7 rounded-md border-2 ${
           active ? 'border-purple-500 bg-purple-950/60 text-purple-400 slashed' : 'border-zinc-700 bg-zinc-900 text-zinc-600'
         } cursor-pointer hover:border-purple-400`;
-        btn.onclick = () => updateRoomField({ executionSlashes: active && i === execSlashes ? i - 1 : i });
+        btn.onclick = () => {
+          const next = active && i === execSlashes ? i - 1 : i;
+          if (next > execSlashes) SFX.slash();
+          else SFX.click();
+          updateRoomField({ executionSlashes: next });
+        };
         eWrap.appendChild(btn);
       }
 
@@ -1541,36 +2331,178 @@
           }
         });
       }
+
+      // Investigation / Clue Board
+      const clWrap = document.getElementById('clues-list');
+      const clues = r.clues || [];
+      if (clues.length === 0) {
+        clWrap.innerHTML = '<div class="italic text-zinc-600 col-span-full">ยังไม่มีเบาะแสที่บันทึกไว้</div>';
+      } else {
+        clWrap.innerHTML = '';
+        clues.forEach(c => {
+          const badgeCol = c.category === 'NPC'
+            ? 'bg-amber-950 text-amber-300 border-amber-800'
+            : c.category === 'POI'
+            ? 'bg-sky-950 text-sky-300 border-sky-800'
+            : 'bg-emerald-950 text-emerald-300 border-emerald-800';
+          const card = document.createElement('div');
+          card.className = 'bg-zinc-900/90 border border-zinc-800 rounded-lg p-2.5 flex flex-col justify-between gap-1.5';
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded border ${badgeCol}">${escapeHtml(c.category || 'CLUE')}</span>
+                <span class="font-bold text-zinc-100">${escapeHtml(c.title)}</span>
+              </div>
+              <button type="button" class="btn-del-clue text-zinc-500 hover:text-red-400 font-mono px-1 leading-none">×</button>
+            </div>
+            ${c.detail ? `<div class="text-[11px] text-zinc-400 leading-relaxed">${escapeHtml(c.detail)}</div>` : ''}
+            <div class="text-[9px] font-mono text-zinc-600 text-right">โดย ${escapeHtml(c.addedBy || 'CASTLE')}</div>
+          `;
+          card.querySelector('.btn-del-clue').onclick = () => {
+            updateRoomField({ clues: clues.filter(item => item.id !== c.id) });
+          };
+          clWrap.appendChild(card);
+        });
+      }
+
+      // Conflict Round Tracker Bar
+      const cf = r.conflict || { active: false, round: 1, acted: {} };
+      const cfBar = document.getElementById('conflict-bar');
+      const cfBadge = document.getElementById('conflict-status-badge');
+      const cfRound = document.getElementById('conflict-round-text');
+      const cfHint = document.getElementById('conflict-hint');
+      const btnTogCf = document.getElementById('btn-toggle-conflict');
+      const btnNextRd = document.getElementById('btn-next-round');
+      if (cf.active) {
+        cfBar.className = 'bg-red-950/40 border-2 border-red-700/80 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2';
+        cfBadge.textContent = '⚔ CONFLICT SCENE (ฉากปะทะ)';
+        cfBadge.className = 'font-mono text-[11px] font-bold px-2.5 py-0.5 rounded bg-red-600 text-white';
+        cfRound.textContent = `ROUND ${cf.round || 1}`;
+        cfRound.classList.remove('hidden');
+        cfHint.classList.remove('hidden');
+        if (btnTogCf) btnTogCf.textContent = 'จบฉากปะทะ';
+        if (btnNextRd) btnNextRd.classList.remove('hidden');
+      } else {
+        cfBar.className = 'bg-zinc-950/90 border border-zinc-800 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2';
+        cfBadge.textContent = '🕊 INVESTIGATION MODE (สืบสวน)';
+        cfBadge.className = 'font-mono text-[11px] font-bold px-2.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700';
+        cfRound.classList.add('hidden');
+        cfHint.classList.add('hidden');
+        if (btnTogCf) btnTogCf.textContent = '⚔ เปิดฉากปะทะ (Conflict)';
+        if (btnNextRd) btnNextRd.classList.add('hidden');
+      }
     }
 
-    async function triggerTraumaCounter(trauma) {
-      const roll = Math.ceil(Math.random() * 3);
-      const r = state.roomData;
-      const sinCat = Number(r.sin?.cat || 1);
-      const execMax = 6 + Number(r.pressure || 0) + sinCat;
-      const newSlashes = Math.min(execMax, Number(r.executionSlashes || 0) + roll);
-      const updatedTraumas = (r.traumas || []).map(t => t.id === trauma.id ? { ...t, used: true } : t);
+    /* =====================================================================
+     * 8B. CLUE BOARD, HANDOUT & CONFLICT HANDLERS
+     * ===================================================================== */
+    document.getElementById('btn-add-clue').onclick = () => {
+      openModal({
+        title: 'แปะเบาะแส / NPC / สถานที่',
+        bodyHtml: `
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-mono text-zinc-400 mb-1">ประเภท</label>
+              <select id="m-clue-cat" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs font-mono text-white outline-none">
+                <option value="CLUE">CLUE (เบาะแส / หลักฐาน)</option>
+                <option value="POI">POI (สถานที่สำคัญ)</option>
+                <option value="NPC">NPC (บุคคล / พยาน)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-mono text-zinc-400 mb-1">หัวข้อ</label>
+              <input id="m-clue-title" type="text" placeholder="เช่น Silver Star Casino หรือ ภรรยาของแฟรงก์" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-mono text-zinc-400 mb-1">รายละเอียด</label>
+              <textarea id="m-clue-detail" rows="3" placeholder="สิ่งที่สืบพบหรือความเชื่อมโยง..." class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white outline-none"></textarea>
+            </div>
+          </div>
+        `,
+        actions: [
+          { label: 'ยกเลิก' },
+          {
+            label: 'แปะลงกระดาน',
+            className: 'px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-mono font-bold text-white',
+            onClick: async () => {
+              const title = document.getElementById('m-clue-title').value.trim();
+              const detail = document.getElementById('m-clue-detail').value.trim();
+              const category = document.getElementById('m-clue-cat').value;
+              if (!title || !state.roomData) return;
+              const next = [...(state.roomData.clues || []), { id: 'cl_' + Date.now(), category, title, detail, addedBy: state.playerName }];
+              await updateRoomField({ clues: next });
+              SFX.click();
+            }
+          }
+        ]
+      });
+    };
 
-      await updateRoomField({
-        executionSlashes: newSlashes,
-        traumas: updatedTraumas
-      });
-      await pushLog({
-        title: `COUNTER TRAUMA (1d3 = ${roll})`,
-        detail: `ใช้บาดแผลทางใจ "${trauma.question}" ลด Stress ฝ่ายผู้ปัดเป่าลง ${roll} และฟัน Execution Talisman เพิ่ม +${roll} ขีด!`
-      });
-      showToast(`ตอบโต้ด้วย Trauma สำเร็จ! Execution +${roll} ขีด`, 'success');
+    function showHandoutOverlay(handout) {
+      if (!handout || !handout.url) return;
+      document.getElementById('handout-title').textContent = handout.title || 'ภาพประกอบภารกิจ';
+      document.getElementById('handout-img').src = handout.url;
+      document.getElementById('handout-caption').textContent = handout.caption || '';
+      const ov = document.getElementById('handout-overlay');
+      ov.classList.remove('hidden');
+      ov.classList.add('flex');
     }
 
-    // Admin Tension Full Button
-    document.getElementById('btn-tension-full').onclick = async () => {
+    function handleIncomingHandout(handout) {
+      const btnView = document.getElementById('btn-view-handout');
+      if (handout && handout.url) {
+        btnView.classList.remove('hidden');
+        if (Number(handout.timestamp || 0) > lastHandoutTs) {
+          lastHandoutTs = Number(handout.timestamp || 0);
+          showHandoutOverlay(handout);
+          SFX.alert();
+        }
+      } else {
+        btnView.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('btn-view-handout').onclick = () => {
+      if (state.roomData?.handout) showHandoutOverlay(state.roomData.handout);
+    };
+    document.getElementById('btn-close-handout').onclick = () => {
+      const ov = document.getElementById('handout-overlay');
+      ov.classList.add('hidden');
+      ov.classList.remove('flex');
+    };
+    document.getElementById('handout-overlay').onclick = (e) => {
+      if (e.target.id === 'handout-overlay') {
+        e.currentTarget.classList.add('hidden');
+        e.currentTarget.classList.remove('flex');
+      }
+    };
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal();
+        const ov = document.getElementById('handout-overlay');
+        if (ov) { ov.classList.add('hidden'); ov.classList.remove('flex'); }
+      }
+    });
+
+    document.getElementById('btn-toggle-conflict').onclick = async () => {
       if (state.role !== 'admin' || !state.roomData) return;
-      const newPressure = Math.min(6, Number(state.roomData.pressure || 0) + 1);
-      await updateRoomField({ tension: 0, pressure: newPressure });
+      const cf = state.roomData.conflict || { active: false, round: 1, acted: {} };
+      const nextActive = !cf.active;
+      await updateRoomField({ conflict: { active: nextActive, round: 1, acted: {} } });
       await pushLog({
-        title: 'TENSION FULL → PRESSURE +1',
-        detail: `ความตึงเครียดเต็ม! รีเซ็ต Tension เป็น 0 และเพิ่ม Pressure เป็น ${newPressure}/6 (Admin สามารถใช้ Tension Move ได้)`
+        title: nextActive ? '⚔ เริ่มฉากความขัดแย้ง (CONFLICT SCENE)' : '🕊 จบฉากความขัดแย้ง',
+        detail: nextActive ? 'รอบที่ 1 — ผู้ปัดเป่าลงมือก่อนเสมอ การกระทำมีความเสี่ยงและ Tension จะไม่เพิ่ม' : 'กลับสู่โหมดการสืบสวนปกติ'
       });
+      if (nextActive) SFX.alert();
+    };
+
+    document.getElementById('btn-next-round').onclick = async () => {
+      if (state.role !== 'admin' || !state.roomData) return;
+      const cf = state.roomData.conflict || { active: true, round: 1, acted: {} };
+      const nextRound = Number(cf.round || 1) + 1;
+      await updateRoomField({ conflict: { active: true, round: nextRound, acted: {} } });
+      await pushLog({ title: `⚔ CONFLICT ROUND ${nextRound}`, detail: 'รีเซ็ตสถานะการลงมือของกลุ่มผู้ปัดเป่าทุกคนแล้ว' });
+      SFX.click();
     };
 
     // Admin Add Custom Talisman
@@ -1635,20 +2567,29 @@
         return;
       }
       wrap.innerHTML = '';
+      const cf = state.roomData?.conflict || { active: false, acted: {} };
       state.players.forEach(p => {
         const maxStress = Math.max(1, 6 - Number(p.injuries || 0));
         const sinCap = Math.max(0, 10 - Number(p.sinCrossedOut || 0));
         const isOverflow = Number(p.sin || 0) > sinCap;
         const isBrink = Number(p.injuries || 0) >= 3;
+        const hasActed = Boolean(cf.acted && cf.acted[p.playerId]);
 
         const card = document.createElement('div');
-        card.className = `rounded-xl border p-2.5 text-xs ${
+        card.className = `rounded-xl border p-2.5 text-xs transition ${
           isBrink || isOverflow ? 'bg-red-950/40 border-red-600' : 'bg-zinc-950/80 border-zinc-800'
-        }`;
+        } ${state.role === 'admin' ? 'cursor-pointer hover:border-purple-500' : ''}`;
+        const avatarHtml = p.avatarUrl
+          ? `<img src="${escapeHtml(p.avatarUrl)}" onerror="this.style.display='none'" class="w-8 h-8 rounded-lg object-cover border border-zinc-700 shrink-0" />`
+          : `<div class="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-700 flex items-center justify-center font-mono text-[10px] text-purple-400 shrink-0">${escapeHtml((p.name || '?').slice(0, 2).toUpperCase())}</div>`;
+
         card.innerHTML = `
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="font-bold text-white truncate">${escapeHtml(p.name)}</span>
-            <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-800">CAT ${p.cat || 1}</span>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-2 min-w-0">
+              ${avatarHtml}
+              <span class="font-bold text-white truncate">${escapeHtml(p.name)}</span>
+            </div>
+            <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-800 shrink-0">CAT ${p.cat || 1}</span>
           </div>
           <div class="grid grid-cols-3 gap-1 font-mono text-[10px] text-zinc-400">
             <div>STR: <strong class="text-red-400">${p.stress || 0}/${maxStress}</strong></div>
@@ -1658,9 +2599,138 @@
             <div>PTH: <strong class="text-purple-400">${p.pathos || 0}/3</strong></div>
             <div>SCR: <strong class="text-amber-200">${p.scrip || 0}</strong></div>
           </div>
+          ${cf.active ? `
+            <div class="mt-2 pt-1.5 border-t border-zinc-800 flex items-center justify-between">
+              <span class="font-mono text-[10px] ${hasActed ? 'text-emerald-400' : 'text-amber-400'}">${hasActed ? '✓ ลงมือแล้วรอบนี้' : '● รอลงมือ'}</span>
+              <button type="button" class="btn-toggle-acted font-mono text-[10px] px-2 py-0.5 rounded border ${hasActed ? 'bg-emerald-950 border-emerald-700 text-emerald-300' : 'bg-zinc-900 border-zinc-700 text-zinc-300 hover:border-purple-500'}">
+                ${hasActed ? 'ยกเลิก' : 'ติ๊กลงมือ'}
+              </button>
+            </div>
+          ` : ''}
         `;
+
+        if (cf.active) {
+          card.querySelector('.btn-toggle-acted').onclick = (e) => {
+            e.stopPropagation();
+            const nextActed = { ...(cf.acted || {}), [p.playerId]: !hasActed };
+            updateRoomField({ conflict: { ...cf, acted: nextActed } });
+            SFX.click();
+          };
+        }
+
+        if (state.role === 'admin') {
+          card.onclick = () => openAdminPlayerInspector(p);
+        }
         wrap.appendChild(card);
       });
+    }
+
+    function openAdminPlayerInspector(p) {
+      const maxStress = Math.max(1, 6 - Number(p.injuries || 0));
+      const sinCap = Math.max(0, 10 - Number(p.sinCrossedOut || 0));
+      const agName = AGENDAS[p.agenda]?.name || p.agenda || '-';
+      const blName = BLASPHEMIES[p.blasphemy]?.name || p.blasphemy || '-';
+      openModal({
+        title: `ADMIN INSPECTOR // ${p.name} (${p.xid || 'EXORCIST'})`,
+        bodyHtml: `
+          <div class="space-y-3 text-xs">
+            <div class="grid grid-cols-3 gap-2 font-mono bg-zinc-950 border border-zinc-800 rounded-lg p-2.5 text-center">
+              <div>STRESS<br><strong class="text-red-400 text-sm">${p.stress || 0}/${maxStress}</strong></div>
+              <div>INJURY<br><strong class="text-red-300 text-sm">${p.injuries || 0}/3</strong></div>
+              <div>SIN<br><strong class="text-amber-300 text-sm">${p.sin || 0}/${sinCap}</strong></div>
+            </div>
+            <div class="bg-zinc-950 border border-zinc-800 rounded-lg p-2.5 space-y-1">
+              <div><span class="text-zinc-500 font-mono">AGENDA:</span> <span class="text-purple-300 font-bold">${escapeHtml(agName)}</span></div>
+              <div><span class="text-zinc-500 font-mono">BLASPHEMY:</span> <span class="text-purple-300 font-bold">${escapeHtml(blName)}</span></div>
+              <div><span class="text-zinc-500 font-mono">HOOKS:</span> ${(p.hooks || []).map(h => `${escapeHtml(h.name)}(${h.slashes||0}/3)`).join(', ') || 'ไม่มี'}</div>
+              <div><span class="text-zinc-500 font-mono">AFFLICTIONS:</span> ${(p.afflictions || []).map(escapeHtml).join(', ') || 'ไม่มี'}</div>
+              <div><span class="text-zinc-500 font-mono">SIN MARKS:</span> ${(p.sinMarks || []).map(escapeHtml).join(', ') || 'ไม่มี'}</div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="font-mono text-[10px] text-red-400 uppercase font-bold">คำสั่งด่วนสำหรับ ADMIN (อัปเดตทันที)</div>
+              <div class="grid grid-cols-4 gap-1.5">
+                <button type="button" data-adm-act="str+1" class="adm-quick-btn py-1.5 rounded bg-red-950 hover:bg-red-800 border border-red-700 font-mono text-red-200">+1 Str</button>
+                <button type="button" data-adm-act="str+2" class="adm-quick-btn py-1.5 rounded bg-red-950 hover:bg-red-800 border border-red-700 font-mono text-red-200">+2 Str</button>
+                <button type="button" data-adm-act="str+3" class="adm-quick-btn py-1.5 rounded bg-red-950 hover:bg-red-800 border border-red-700 font-mono text-red-200">+3 Str</button>
+                <button type="button" data-adm-act="str-1" class="adm-quick-btn py-1.5 rounded bg-emerald-950 hover:bg-emerald-800 border border-emerald-700 font-mono text-emerald-200">-1 Str</button>
+                <button type="button" data-adm-act="inj+1" class="adm-quick-btn py-1.5 rounded bg-red-900 hover:bg-red-700 border border-red-600 font-mono text-white">+1 Inj</button>
+                <button type="button" data-adm-act="sin+1" class="adm-quick-btn py-1.5 rounded bg-amber-950 hover:bg-amber-800 border border-amber-700 font-mono text-amber-200">+1 Sin</button>
+                <button type="button" data-adm-act="pth+1" class="adm-quick-btn py-1.5 rounded bg-purple-950 hover:bg-purple-800 border border-purple-700 font-mono text-purple-200">+1 Pathos</button>
+                <button type="button" data-adm-act="aff_rand" class="adm-quick-btn py-1.5 rounded bg-zinc-800 hover:bg-red-800 border border-zinc-700 font-mono text-red-300">สุ่ม Aff</button>
+              </div>
+              <div class="flex gap-1.5 pt-1">
+                <input id="adm-inflict-text" type="text" placeholder="พิมพ์ชื่อ Hook หรือ Affliction ที่จะมอบให้..." class="flex-1 bg-zinc-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" />
+                <button type="button" id="adm-give-hook" class="px-2.5 py-1.5 rounded-lg bg-amber-800 hover:bg-amber-700 font-mono text-[11px] text-white">+Hook</button>
+                <button type="button" id="adm-give-aff" class="px-2.5 py-1.5 rounded-lg bg-red-800 hover:bg-red-700 font-mono text-[11px] text-white">+Aff</button>
+              </div>
+            </div>
+          </div>
+        `,
+        actions: [{ label: 'ปิดหน้าต่าง' }]
+      });
+
+      setTimeout(() => {
+        document.querySelectorAll('.adm-quick-btn').forEach(btn => {
+          btn.onclick = async () => {
+            const act = btn.dataset.admAct;
+            const pRef = getPlayerRef(state.roomCode, p.playerId);
+            if (act === 'str+1' || act === 'str+2' || act === 'str+3') {
+              const delta = Number(act.slice(-1));
+              const nextStr = Math.min(maxStress, Number(p.stress || 0) + delta);
+              await update(pRef, { stress: nextStr, updatedAt: Date.now() });
+              await pushLog({ title: `ADMIN → ${p.name}`, detail: `มอบ Stress +${delta} (ปัจจุบัน ${nextStr}/${maxStress})` });
+              SFX.slash();
+            } else if (act === 'str-1') {
+              const nextStr = Math.max(0, Number(p.stress || 0) - 1);
+              await update(pRef, { stress: nextStr, updatedAt: Date.now() });
+            } else if (act === 'inj+1') {
+              const nextInj = Math.min(3, Number(p.injuries || 0) + 1);
+              await update(pRef, { injuries: nextInj, stress: 0, updatedAt: Date.now() });
+              await pushLog({ title: `ADMIN → ${p.name}`, detail: `ได้รับอาการบาดเจ็บ (Injury ${nextInj}/3) และล้าง Stress เป็น 0` });
+              SFX.glitch();
+            } else if (act === 'sin+1') {
+              const nextSin = Number(p.sin || 0) + 1;
+              await update(pRef, { sin: nextSin, updatedAt: Date.now() });
+              await pushLog({ title: `ADMIN → ${p.name}`, detail: `ได้รับ Sin +1 (รวม ${nextSin})` });
+            } else if (act === 'pth+1') {
+              const nextPth = Math.min(3, Number(p.pathos || 0) + 1);
+              await update(pRef, { pathos: nextPth, updatedAt: Date.now() });
+            } else if (act === 'aff_rand') {
+              const sinType = state.roomData?.sin?.type || 'OGRE';
+              const list = SIN_COMPENDIUM[sinType]?.afflictions || [];
+              const idx = Math.floor(Math.random() * list.length);
+              const picked = list[idx] || 'อาการผิดปกติ';
+              await update(pRef, { afflictions: [...(p.afflictions || []), picked], updatedAt: Date.now() });
+              await pushLog({ title: `AFFLICTION → ${p.name}`, detail: `สุ่มจาก ${sinType}: ${picked}` });
+              SFX.glitch();
+            }
+            showToast(`อัปเดตสถานะของ ${p.name} แล้ว`, 'success');
+            closeModal();
+          };
+        });
+        const gh = document.getElementById('adm-give-hook');
+        if (gh) gh.onclick = async () => {
+          const val = document.getElementById('adm-inflict-text').value.trim();
+          if (!val) return;
+          await update(getPlayerRef(state.roomCode, p.playerId), {
+            hooks: [...(p.hooks || []), { id: 'h_' + Date.now(), name: val, slashes: 0 }],
+            updatedAt: Date.now()
+          });
+          await pushLog({ title: `HOOK → ${p.name}`, detail: `Admin มอบเงื่อนไขผูกมัด: "${val}"` });
+          closeModal();
+        };
+        const ga = document.getElementById('adm-give-aff');
+        if (ga) ga.onclick = async () => {
+          const val = document.getElementById('adm-inflict-text').value.trim();
+          if (!val) return;
+          await update(getPlayerRef(state.roomCode, p.playerId), {
+            afflictions: [...(p.afflictions || []), val],
+            updatedAt: Date.now()
+          });
+          await pushLog({ title: `AFFLICTION → ${p.name}`, detail: `Admin มอบอาการผิดปกติ: "${val}"` });
+          closeModal();
+        };
+      }, 50);
     }
 
     /* =====================================================================
@@ -1742,24 +2812,39 @@
         riskDie,
         riskLabel
       });
+      if (riskDie === 1) SFX.glitch();
+      else SFX.dice(successes > 0);
     };
 
     // Quick Roll Buttons
     document.getElementById('btn-quick-1d3').onclick = async () => {
       const v = Math.ceil(Math.random() * 3);
+      SFX.dice(true);
       await pushLog({ title: 'ทอย 1d3', detail: `ผลลัพธ์: ${v}` });
     };
 
     document.getElementById('btn-quick-rest').onclick = async () => {
       const d1 = Math.ceil(Math.random() * 3);
       const d2 = Math.ceil(Math.random() * 3);
+      SFX.dice(true);
       await pushLog({ title: 'REST ROLL (พักผ่อน 2d3)', detail: `ได้แต้ม [ ${d1} ] และ [ ${d2} ] — นำไปฟื้นฟู Burst / ลบ Stress / ลบขีด Hook` });
     };
 
     document.getElementById('btn-quick-fate').onclick = async () => {
       const d = rollD6();
       let txt = d === 1 ? 'ผลลัพธ์แย่ที่สุด' : d <= 3 ? 'ผลลัพธ์แย่' : d <= 5 ? 'ผลลัพธ์ดี' : 'ผลลัพธ์ดีที่สุด';
+      SFX.dice(d >= 4);
       await pushLog({ title: 'FATE ROLL (1d6)', detail: `ได้หน้า ${d} — ${txt}` });
+    };
+
+    document.getElementById('btn-quick-defend').onclick = async () => {
+      const d = rollD6();
+      let txt = '';
+      if (d <= 3) txt = `ได้หน้า ${d} → ลด Stress ให้เพื่อน -1 หน่วย แต่คุณรับ Stress +1 หน่วย`;
+      else if (d <= 5) txt = `ได้หน้า ${d} → ลด Stress ให้เพื่อน -1 หน่วย โดยคุณไม่รับ Stress`;
+      else txt = `ได้หน้า 6! → ลด Stress ให้เพื่อน -2 หน่วย โดยคุณไม่รับ Stress!`;
+      SFX.dice(d >= 4);
+      await pushLog({ title: '🛡 DEFEND (ป้องกันเพื่อนร่วมทีม)', detail: txt });
     };
 
     async function runSinResistanceCheck() {
@@ -1770,6 +2855,8 @@
       const resultText = pass
         ? `ผ่าน! (ทอย ${die} + ${marks} Marks = ${total}) — ล้าง Sin ทั้งหมด, รับ 1 Sin Mark และกากบาทช่อง Sin ถาวร 2 ช่อง`
         : `ล้มเหลว! (ทอย ${die} + ${marks} Marks = ${total}) — สูญเสียการควบคุมและกลายร่างเป็น IMAGO!`;
+      if (pass) SFX.dice(true);
+      else SFX.glitch();
       await pushLog({ title: 'SIN RESISTANCE CHECK', detail: resultText });
       showToast(pass ? 'ต้านทาน Sin Overflow สำเร็จ!' : 'ต้านทานล้มเหลว! (IMAGO)', pass ? 'success' : 'danger');
     }
@@ -1858,6 +2945,8 @@
       };
 
       setIfNotFocused('sh-name', s.name || '');
+      setIfNotFocused('sh-avatar', s.avatarUrl || '');
+      document.getElementById('sh-avatar-preview').src = s.avatarUrl || 'https://placehold.co/120x120/141418/a855f7?text=EXORCIST';
       setIfNotFocused('sh-xid', s.xid || '');
       document.getElementById('sh-cat').value = String(s.cat || 1);
       setIfNotFocused('sh-missions', s.missionsSurvived || 0);
@@ -1865,9 +2954,7 @@
       setIfNotFocused('sh-scrip', s.scrip || 0);
       setIfNotFocused('sh-agenda-notes', s.agendaNotes || '');
       setIfNotFocused('sh-blasphemy-notes', s.blasphemyNotes || '');
-
-      const cat = Number(s.cat || 1);
-      const psyche = Math.ceil(cat / 2);
+      document.getElementById('sh-weapon-cat-badge').textContent = `อาวุธประจำกาย: CAT ${s.weaponCat || 0}`;
       document.getElementById('sh-psyche-val').textContent = `PSYCHE: ${psyche}D`;
 
       // Stress & Injuries
@@ -2096,10 +3183,80 @@
         <div class="text-purple-300 font-bold">• ตัวหนา: ${escapeHtml(agObj.bold)}</div>
       `;
 
+      // Agenda Abilities Picker
+      const agPick = document.getElementById('sh-agenda-abilities-picker');
+      agPick.innerHTML = '';
+      (agObj.abilities || []).forEach(ab => {
+        const card = document.createElement('div');
+        card.className = 'bg-zinc-950 border border-zinc-800 hover:border-purple-700 rounded-lg p-2 flex items-start justify-between gap-2 transition';
+        card.innerHTML = `
+          <div>
+            <div class="font-bold text-zinc-200">${escapeHtml(ab.name)}</div>
+            <div class="text-[11px] text-zinc-400">${escapeHtml(ab.desc)}</div>
+          </div>
+          <button type="button" class="shrink-0 font-mono text-[10px] px-2 py-1 rounded bg-zinc-800 hover:bg-purple-700 text-zinc-200">+ จด</button>
+        `;
+        card.querySelector('button').onclick = () => {
+          const line = `• ${ab.name}: ${ab.desc}`;
+          s.agendaNotes = s.agendaNotes ? `${s.agendaNotes}\n${line}` : line;
+          saveMySheetNow();
+          showToast(`จดความสามารถ "${ab.name}" ลงโน้ตแล้ว`, 'success');
+        };
+        agPick.appendChild(card);
+      });
+
       const blKey = s.blasphemy || 'TENSION';
       document.getElementById('sh-blasphemy').value = blKey;
       const blObj = BLASPHEMIES[blKey] || BLASPHEMIES.TENSION;
-      document.getElementById('sh-blasphemy-desc').textContent = blObj.desc;
+      document.getElementById('sh-blasphemy-desc').innerHTML = `
+        <div>${escapeHtml(blObj.desc)}</div>
+        ${blObj.passive ? `<div class="mt-1.5 pt-1.5 border-t border-purple-900/60 text-[11px]"><strong class="text-purple-300">ติดตัว — ${escapeHtml(blObj.passive.name)}:</strong> ${escapeHtml(blObj.passive.desc)}</div>` : ''}
+      `;
+
+      // Blasphemy Powers Picker
+      const blPick = document.getElementById('sh-blasphemy-powers-picker');
+      blPick.innerHTML = '';
+      (blObj.powers || []).forEach(pw => {
+        const card = document.createElement('div');
+        card.className = 'bg-zinc-950 border border-zinc-800 hover:border-purple-700 rounded-lg p-2 space-y-1.5 transition';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="font-bold text-purple-200">${escapeHtml(pw.name)} <span class="font-mono text-[10px] text-zinc-500">[${escapeHtml(pw.tags)}]</span></div>
+              <div class="text-[11px] text-zinc-400">${escapeHtml(pw.desc)}</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" class="btn-pw-use font-mono text-[10px] px-2 py-0.5 rounded bg-purple-900/80 hover:bg-purple-700 text-purple-100">⚡ ใช้ (1 Burst)</button>
+            <button type="button" class="btn-pw-sin font-mono text-[10px] px-2 py-0.5 rounded bg-red-950 hover:bg-red-800 border border-red-800 text-red-200">☠ ฝืน (+1d3 Sin)</button>
+            <button type="button" class="btn-pw-note font-mono text-[10px] px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300">+ จด</button>
+          </div>
+        `;
+        card.querySelector('.btn-pw-use').onclick = async () => {
+          if ((s.psycheBursts || 0) <= 0) {
+            showToast('Psyche Burst หมดแล้ว! กดปุ่ม "ฝืน (+1d3 Sin)" แทนได้', 'danger');
+            return;
+          }
+          s.psycheBursts -= 1;
+          await saveMySheetNow();
+          await pushLog({ title: `⚡ ใช้พลัง: ${pw.name}`, detail: `${pw.desc} (เหลือ ${s.psycheBursts}/3 Burst)` });
+          SFX.slash();
+        };
+        card.querySelector('.btn-pw-sin').onclick = async () => {
+          const gain = Math.ceil(Math.random() * 3);
+          s.sin = Number(s.sin || 0) + gain;
+          await saveMySheetNow();
+          await pushLog({ title: `☠ ฝืนใช้พลัง: ${pw.name} (+${gain} Sin)`, detail: `${pw.desc} (Sin รวม: ${s.sin})` });
+          SFX.glitch();
+        };
+        card.querySelector('.btn-pw-note').onclick = () => {
+          const line = `• ${pw.name} [${pw.tags}]: ${pw.desc}`;
+          s.blasphemyNotes = s.blasphemyNotes ? `${s.blasphemyNotes}\n${line}` : line;
+          saveMySheetNow();
+          showToast(`จดพลัง "${pw.name}" ลงโน้ตแล้ว`, 'success');
+        };
+        blPick.appendChild(card);
+      });
 
       // XP (4)
       const xpWrap = document.getElementById('sh-xp-boxes');
@@ -2119,12 +3276,12 @@
         };
         xpWrap.appendChild(b);
       }
-
-      // Kit Points (5)
+      // Kit Points (Dynamic maxKitPoints, default 5)
       const kpWrap = document.getElementById('sh-kp-boxes');
       kpWrap.innerHTML = '';
-      const kp = Number(s.kitPoints ?? 5);
-      for (let i = 1; i <= 5; i++) {
+      const maxKp = Number(s.maxKitPoints || 5);
+      const kp = Math.min(maxKp, Number(s.kitPoints ?? maxKp));
+      for (let i = 1; i <= maxKp; i++) {
         const act = i <= kp;
         const b = document.createElement('button');
         b.type = 'button';
@@ -2174,6 +3331,7 @@
       });
     }
     bindSheetInput('sh-name', 'name');
+    bindSheetInput('sh-avatar', 'avatarUrl');
     bindSheetInput('sh-xid', 'xid');
     bindSheetInput('sh-cat', 'cat', true);
     bindSheetInput('sh-missions', 'missionsSurvived', true);
@@ -2251,14 +3409,162 @@
       saveMySheetNow();
     };
 
-    document.getElementById('btn-add-kit').onclick = () => {
-      const nameInp = document.getElementById('input-kit-name');
-      const kpInp = document.getElementById('input-kit-kp');
-      const name = nameInp.value.trim();
-      if (!name || !state.mySheet) return;
-      state.mySheet.kitItems = [...(state.mySheet.kitItems || []), { id: 'k_' + Date.now(), name, kp: Number(kpInp.value || 1), used: false }];
-      nameInp.value = '';
-      saveMySheetNow();
+    // Random Sin Mark (1d6 Part + 1d6 Ability)
+    document.getElementById('btn-roll-sinmark').onclick = async () => {
+      if (!state.mySheet) return;
+      const partRoll = rollD6();
+      const applySinMark = async (partIdx) => {
+        const abRoll = rollD6();
+        const entry = SIN_MARKS_TABLE[partIdx];
+        const abilityText = entry.abilities[abRoll - 1];
+        const fullText = `${entry.part}: ${abilityText}`;
+        state.mySheet.sinMarks = [...(state.mySheet.sinMarks || []), fullText];
+        await saveMySheetNow();
+        await pushLog({ title: `🎲 สุ่ม SIN MARK (${partRoll}, ${abRoll})`, detail: `ได้รับรอยประทับ: ${fullText}` });
+        SFX.glitch();
+        showToast(`ได้รับ Sin Mark: ${entry.part}`, 'danger');
+      };
+
+      if (partRoll === 6) {
+        openModal({
+          title: 'ทอยได้ 6 — เลือกตำแหน่ง SIN MARK เอง!',
+          bodyHtml: `
+            <p class="text-xs text-zinc-300 mb-3">คุณทอยได้หน้า 6 สามารถเลือกตำแหน่งร่างกายของรอยประทับแห่งบาปได้เอง จากนั้นระบบจะสุ่มความสามารถ 1d6 ให้ทันที:</p>
+            <div class="grid grid-cols-1 gap-1.5">
+              ${Object.entries(SIN_MARKS_TABLE).map(([k, v]) => `
+                <button type="button" data-sm-pick="${k}" class="sm-pick-btn text-left px-3 py-2 rounded-lg bg-zinc-900 hover:bg-red-900/60 border border-zinc-700 text-xs font-bold text-red-200">${k}. ${v.part}</button>
+              `).join('')}
+            </div>
+          `,
+          actions: [{ label: 'ยกเลิก' }]
+        });
+        setTimeout(() => {
+          document.querySelectorAll('.sm-pick-btn').forEach(b => {
+            b.onclick = async () => {
+              const idx = Number(b.dataset.smPick);
+              closeModal();
+              await applySinMark(idx);
+            };
+          });
+        }, 40);
+      } else {
+        await applySinMark(partRoll);
+      }
+    };
+
+    // End-of-Session XP Checklist Modal
+    document.getElementById('btn-xp-checklist').onclick = () => {
+      if (!state.mySheet) return;
+      const agObj = AGENDAS[state.mySheet.agenda] || AGENDAS.BEAST;
+      openModal({
+        title: '📋 เช็กลิสต์ XP จบเซสชัน (END OF SESSION)',
+        bodyHtml: `
+          <div class="space-y-2.5 text-xs">
+            <p class="text-zinc-400">ติ๊กข้อที่ตอบว่า "ใช่" (+1 XP ต่อข้อ) ทุก 4 XP จะแปลงเป็น 1 Advance อัตโนมัติ และล้าง Pathos เมื่อจบเซสชัน:</p>
+            <label class="flex items-start gap-2 bg-zinc-950 border border-zinc-800 rounded-lg p-2 cursor-pointer">
+              <input type="checkbox" class="xp-chk accent-emerald-500 mt-0.5" checked />
+              <span>1. คุณรอดชีวิตจากเซสชันนี้หรือไม่?</span>
+            </label>
+            <label class="flex items-start gap-2 bg-zinc-950 border border-zinc-800 rounded-lg p-2 cursor-pointer">
+              <input type="checkbox" class="xp-chk accent-emerald-500 mt-0.5" />
+              <span>2. ทำตามวาระปกติ: <strong>${escapeHtml(agObj.normal)}</strong></span>
+            </label>
+            <label class="flex items-start gap-2 bg-zinc-950 border border-zinc-800 rounded-lg p-2 cursor-pointer">
+              <input type="checkbox" class="xp-chk accent-emerald-500 mt-0.5" />
+              <span>3. ทำตามวาระตัวหนาอย่างน้อย 1 ข้อ: <strong class="text-purple-300">${escapeHtml(agObj.bold)}</strong></span>
+            </label>
+            <label class="flex items-start gap-2 bg-zinc-950 border border-zinc-800 rounded-lg p-2 cursor-pointer">
+              <input type="checkbox" class="xp-chk accent-emerald-500 mt-0.5" />
+              <span>4. ทำตามวาระตัวหนา 2 ข้อขึ้นไป</span>
+            </label>
+            <label class="flex items-start gap-2 bg-zinc-950 border border-zinc-800 rounded-lg p-2 cursor-pointer">
+              <input type="checkbox" class="xp-chk accent-emerald-500 mt-0.5" />
+              <span>5. คุณได้รับอาการบาดเจ็บ (Injury) หรืออาการผิดปกติ (Affliction) หรือไม่?</span>
+            </label>
+          </div>
+        `,
+        actions: [
+          { label: 'ยกเลิก' },
+          {
+            label: 'รับ XP & แปลง Advance',
+            className: 'px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-mono font-bold text-white',
+            onClick: async () => {
+              const gained = document.querySelectorAll('.xp-chk:checked').length;
+              const totalXp = Number(state.mySheet.xp || 0) + gained;
+              const newAdv = Math.floor(totalXp / 4);
+              const remXp = totalXp % 4;
+              state.mySheet.xp = remXp;
+              state.mySheet.advances = Number(state.mySheet.advances || 0) + newAdv;
+              state.mySheet.pathos = 0;
+              await saveMySheetNow();
+              await pushLog({
+                title: `END OF SESSION (+${gained} XP)`,
+                detail: `ได้รับ ${gained} XP${newAdv > 0 ? ` → แปลงเป็น +${newAdv} Advance!` : ''} (เหลือ ${remXp}/4 XP, รีเซ็ต Pathos)`
+              });
+              SFX.dice(true);
+              showToast(`ได้รับ +${gained} XP${newAdv > 0 ? ` (+${newAdv} Advance!)` : ''}`, 'success');
+            }
+          }
+        ]
+      });
+    };
+
+    // CASTLE Shop Modal
+    document.getElementById('btn-castle-shop').onclick = () => {
+      if (!state.mySheet) return;
+      const scrip = Number(state.mySheet.scrip || 0);
+      const wpnCat = Number(state.mySheet.weaponCat || 0);
+      openModal({
+        title: `🛒 ร้านค้า CASTLE (เงินตราของคุณ: ${scrip} Scrip)`,
+        bodyHtml: `
+          <div class="space-y-2 max-h-[60vh] overflow-y-auto pr-1 text-xs">
+            ${CASTLE_SHOP_ITEMS.map(item => {
+              const disabled = scrip < item.cost || (item.special === 'upgradeWeapon' && wpnCat >= 3);
+              return `
+                <div class="flex items-center justify-between gap-2 bg-zinc-950 border border-zinc-800 rounded-lg p-2.5">
+                  <div>
+                    <div class="font-mono text-[9px] text-purple-400 uppercase">${escapeHtml(item.cat)}</div>
+                    <div class="font-bold text-zinc-100">${escapeHtml(item.name)} <span class="text-zinc-500 font-mono">(${item.kp} KP)</span></div>
+                    <div class="text-[11px] text-zinc-400">${escapeHtml(item.desc)}</div>
+                  </div>
+                  <button type="button" data-shop-id="${item.id}" ${disabled ? 'disabled' : ''}
+                    class="btn-buy-item shrink-0 font-mono text-[11px] px-3 py-1.5 rounded-lg font-bold transition ${
+                      disabled ? 'bg-zinc-900 text-zinc-600 cursor-not-allowed' : 'bg-amber-600 hover:bg-amber-500 text-white'
+                    }">
+                    ${item.cost} SCR
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `,
+        actions: [{ label: 'ปิดร้านค้า' }]
+      });
+
+      setTimeout(() => {
+        document.querySelectorAll('.btn-buy-item').forEach(btn => {
+          btn.onclick = async () => {
+            const item = CASTLE_SHOP_ITEMS.find(x => x.id === btn.dataset.shopId);
+            if (!item || !state.mySheet) return;
+            if (Number(state.mySheet.scrip || 0) < item.cost) return;
+            state.mySheet.scrip = Number(state.mySheet.scrip || 0) - item.cost;
+
+            if (item.special === 'upgradeWeapon') {
+              state.mySheet.weaponCat = Math.min(3, Number(state.mySheet.weaponCat || 0) + 1);
+            } else if (item.special === 'maxKp') {
+              state.mySheet.maxKitPoints = Number(state.mySheet.maxKitPoints || 5) + 1;
+              state.mySheet.kitPoints = Number(state.mySheet.kitPoints || 5) + 1;
+            } else {
+              state.mySheet.kitItems = [...(state.mySheet.kitItems || []), { id: 'sh_' + Date.now(), name: item.name, kp: item.kp, used: false }];
+            }
+            await saveMySheetNow();
+            await pushLog({ title: `🛒 ซื้อของจาก CASTLE (-${item.cost} Scrip)`, detail: `ซื้อ: ${item.name}` });
+            SFX.click();
+            showToast(`ซื้อ "${item.name}" เรียบร้อย!`, 'success');
+            closeModal();
+          };
+        });
+      }, 40);
     };
 
     // Export / Import Character JSON
@@ -2300,6 +3606,41 @@
       if (!r) return;
       const notesEl = document.getElementById('admin-sin-notes');
       if (document.activeElement !== notesEl) notesEl.value = r.sin?.notes || '';
+
+      // Render Sin Cheat Sheet based on selected Sin Type
+      const sinType = r.sin?.type || 'OGRE';
+      const cs = SIN_COMPENDIUM[sinType] || SIN_COMPENDIUM.OGRE;
+      document.getElementById('cs-sin-subtitle').textContent = cs.title;
+      document.getElementById('cs-pressure-desc').innerHTML = `<strong>${escapeHtml(cs.pressureName)}:</strong> ${escapeHtml(cs.pressureDesc)}`;
+      document.getElementById('cs-attacks-desc').textContent = `โจมตี: ${cs.attacks}`;
+      document.getElementById('cs-severe-name').textContent = cs.severeAttack.name;
+      document.getElementById('cs-severe-desc').textContent = cs.severeAttack.desc;
+
+      const selectedDomains = r.sin?.selectedDomains || [];
+      document.getElementById('cs-domains-count').textContent = `เลือกแล้ว ${selectedDomains.length}/3`;
+      const domWrap = document.getElementById('cs-domains-list');
+      domWrap.innerHTML = '';
+      cs.domains.forEach(dom => {
+        const checked = selectedDomains.includes(dom.name);
+        const label = document.createElement('label');
+        label.className = `flex items-start gap-2 p-2 rounded-lg border cursor-pointer transition ${
+          checked ? 'bg-purple-950/40 border-purple-600 text-purple-100' : 'bg-zinc-900/70 border-zinc-800 text-zinc-300 hover:border-zinc-600'
+        }`;
+        label.innerHTML = `
+          <input type="checkbox" ${checked ? 'checked' : ''} class="accent-purple-500 mt-0.5" />
+          <div>
+            <div class="font-bold text-[11px]">${escapeHtml(dom.name)}</div>
+            <div class="text-[10px] text-zinc-400 leading-snug">${escapeHtml(dom.desc)}</div>
+          </div>
+        `;
+        label.querySelector('input').onchange = (e) => {
+          const next = e.target.checked
+            ? [...selectedDomains, dom.name]
+            : selectedDomains.filter(n => n !== dom.name);
+          updateRoomField({ sin: { ...(r.sin || {}), selectedDomains: next } });
+        };
+        domWrap.appendChild(label);
+      });
 
       const wrap = document.getElementById('admin-traumas-list');
       wrap.innerHTML = '';
@@ -2350,6 +3691,54 @@
       await updateRoomField({ traumas: list });
     };
 
+    // Sin Cheat Sheet Actions
+    document.getElementById('btn-cs-load-traumas').onclick = async () => {
+      if (state.role !== 'admin' || !state.roomData) return;
+      const sinType = state.roomData.sin?.type || 'OGRE';
+      const qs = SIN_COMPENDIUM[sinType]?.traumas || [];
+      const newTraumas = qs.map((q, i) => ({
+        id: 't_' + Date.now() + '_' + i,
+        question: q,
+        answer: '(Admin กรอกคำตอบลับ)',
+        revealed: false,
+        used: false
+      }));
+      await updateRoomField({ traumas: newTraumas });
+      showToast(`โหลดคำถาม Trauma ของ ${sinType} แล้ว`, 'success');
+    };
+
+    document.getElementById('btn-cs-roll-affliction').onclick = async () => {
+      if (state.role !== 'admin' || !state.roomData) return;
+      const sinType = state.roomData.sin?.type || 'OGRE';
+      const list = SIN_COMPENDIUM[sinType]?.afflictions || [];
+      const roll = rollD6();
+      const picked = list[roll - 1] || 'อาการผิดปกติ';
+      await pushLog({ title: `🎲 สุ่ม AFFLICTION (${sinType} — 1d6 = ${roll})`, detail: picked });
+      SFX.glitch();
+      showToast(`สุ่มได้: ${picked}`, 'danger');
+    };
+
+    // Handout Broadcast Actions
+    document.getElementById('btn-broadcast-handout').onclick = async () => {
+      if (state.role !== 'admin' || !state.roomData) return;
+      const url = document.getElementById('input-handout-url').value.trim();
+      const title = document.getElementById('input-handout-title').value.trim() || 'ภาพประกอบภารกิจ';
+      const caption = document.getElementById('input-handout-caption').value.trim();
+      if (!url) {
+        showToast('กรุณาวางลิงก์รูปภาพก่อนยิงขึ้นจอ', 'danger');
+        return;
+      }
+      await updateRoomField({ handout: { url, title, caption, timestamp: Date.now() } });
+      await pushLog({ title: `🖼 HANDOUT: ${title}`, detail: caption || 'Admin ส่งภาพประกอบขึ้นหน้าจอทุกคน' });
+      showToast('ยิงภาพขึ้นจอผู้เล่นทุกคนแล้ว!', 'success');
+    };
+
+    document.getElementById('btn-clear-handout').onclick = async () => {
+      if (state.role !== 'admin') return;
+      await updateRoomField({ handout: null });
+      showToast('ล้างภาพ Handout แล้ว', 'info');
+    };
+
     document.getElementById('btn-group-rest').onclick = async () => {
       if (state.role !== 'admin' || !state.roomData) return;
       const newPressure = Math.min(6, Number(state.roomData.pressure || 0) + 1);
@@ -2386,14 +3775,14 @@
           hooks: [],
           afflictions: [],
           psycheBursts: 3,
-          kitPoints: 5,
+          kitPoints: Number(p.maxKitPoints || 5),
           sin: halfSin,
           scrip: Number(p.scrip || 0) + scripDelta,
           missionsSurvived: Number(p.missionsSurvived || 0) + (survived ? 1 : 0),
           updatedAt: Date.now()
         });
       }
-      await updateRoomField({ tension: 0, pressure: 0, executionSlashes: 0 });
+      await updateRoomField({ tension: 0, pressure: 0, executionSlashes: 0, conflict: { active: false, round: 1, acted: {} } });
       await pushLog({
         title: `MISSION COMPLETE: ${outcome}`,
         detail: `จ่ายค่าตอบแทน ${scripDelta >= 0 ? '+' : ''}${scripDelta} Scrip | รีเซ็ตสถานะร่างกายและหารแต้ม Sin ลงครึ่งหนึ่งเรียบร้อย`
