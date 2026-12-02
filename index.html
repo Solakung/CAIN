@@ -132,6 +132,19 @@
     .animate-crimson {
       animation: pulseCrimson 1.6s infinite;
     }
+    @keyframes mapPingRing {
+      0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(2.8); opacity: 0; }
+    }
+    .map-ping-ring {
+      animation: mapPingRing 1.2s ease-out forwards;
+      pointer-events: none;
+    }
+    .map-token {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-purple-600 selection:text-white">
@@ -261,7 +274,7 @@
 
       <div class="mt-6 pt-4 border-t border-zinc-800 flex items-center justify-between text-[11px] font-mono text-zinc-500">
         <span id="auth-status">กำลังเชื่อมต่อเซิร์ฟเวอร์...</span>
-        <span id="lobby-version-badge" class="text-purple-400 font-bold">v2.2.0 // CLASSIFIED</span>
+        <span id="lobby-version-badge" class="text-purple-400 font-bold">v2.3.0 // CLASSIFIED</span>
       </div>
     </div>
   </section>
@@ -297,7 +310,7 @@
             class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 transition">
             🔊 SFX
           </button>
-          <span id="hdr-version-badge" class="font-mono text-[10px] px-2 py-1 rounded-full bg-purple-950/60 border border-purple-800 text-purple-300 hidden sm:inline">v2.2.0</span>
+          <span id="hdr-version-badge" class="font-mono text-[10px] px-2 py-1 rounded-full bg-purple-950/60 border border-purple-800 text-purple-300 hidden sm:inline">v2.3.0</span>
           <span id="hdr-conn-status" class="font-mono text-[10px] px-2 py-1 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-400">● CONNECTING</span>
           <span id="hdr-player-name" class="text-zinc-300 font-medium hidden md:inline">---</span>
           <button id="btn-leave-room" class="font-mono text-xs px-3 py-1.5 rounded-lg border border-zinc-700 hover:border-red-500 hover:text-red-400 text-zinc-300 transition">
@@ -309,18 +322,21 @@
       <!-- COMPACT HUNT STATUS STRIP + TAB NAVIGATION -->
       <div class="max-w-[1440px] mx-auto mt-2.5 pt-2 border-t border-zinc-800/80 flex flex-col md:flex-row md:items-center justify-between gap-2">
         <!-- Tab Buttons -->
-        <nav class="grid grid-cols-4 sm:flex items-center gap-1.5" role="tablist">
-          <button type="button" data-tab="board" class="tab-btn relative font-mono text-[11px] sm:text-xs font-bold px-2.5 sm:px-4 py-2 rounded-xl border transition flex items-center justify-center gap-1.5">
+        <nav class="grid grid-cols-3 sm:flex items-center gap-1.5" role="tablist">
+          <button type="button" data-tab="board" class="tab-btn relative font-mono text-[11px] sm:text-xs font-bold px-2.5 sm:px-3.5 py-2 rounded-xl border transition flex items-center justify-center gap-1.5">
             <span>🔍</span><span class="truncate">กระดานล่า</span>
           </button>
-          <button type="button" data-tab="dice" class="tab-btn relative font-mono text-[11px] sm:text-xs font-bold px-2.5 sm:px-4 py-2 rounded-xl border transition flex items-center justify-center gap-1.5">
+          <button type="button" data-tab="map" class="tab-btn relative font-mono text-[11px] sm:text-xs font-bold px-2.5 sm:px-3.5 py-2 rounded-xl border transition flex items-center justify-center gap-1.5">
+            <span>🗺</span><span class="truncate">แผนที่โทเคน</span>
+          </button>
+          <button type="button" data-tab="dice" class="tab-btn relative font-mono text-[11px] sm:text-xs font-bold px-2.5 sm:px-3.5 py-2 rounded-xl border transition flex items-center justify-center gap-1.5">
             <span>🎲</span><span class="truncate">ทอย &amp; แชท</span>
             <span id="tab-dice-badge" class="hidden w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
           </button>
-          <button type="button" data-tab="sheet" class="tab-btn relative font-mono text-[11px] sm:text-xs font-bold px-2.5 sm:px-4 py-2 rounded-xl border transition flex items-center justify-center gap-1.5">
+          <button type="button" data-tab="sheet" class="tab-btn relative font-mono text-[11px] sm:text-xs font-bold px-2.5 sm:px-3.5 py-2 rounded-xl border transition flex items-center justify-center gap-1.5">
             <span id="tab-sheet-icon">📄</span><span id="tab-sheet-label" class="truncate">ชีทตัวละคร</span>
           </button>
-          <button type="button" data-tab="notes" class="tab-btn relative font-mono text-[11px] sm:text-xs font-bold px-2.5 sm:px-4 py-2 rounded-xl border transition flex items-center justify-center gap-1.5">
+          <button type="button" data-tab="notes" class="tab-btn relative font-mono text-[11px] sm:text-xs font-bold px-2.5 sm:px-3.5 py-2 rounded-xl border transition flex items-center justify-center gap-1.5">
             <span>📝</span><span class="truncate">โน้ต &amp; เบาะแส</span>
           </button>
         </nav>
@@ -1128,6 +1144,111 @@
         </div>
       </div>
 
+      <!-- ================================================================= -->
+      <!-- TAB 5: TACTICAL BATTLEMAP & TOKENS (หน้ากระดานวางโทเคนแบบ D&D)     -->
+      <!-- ================================================================= -->
+      <div id="tab-map" class="tab-pane hidden space-y-4">
+        <section class="cain-card border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <!-- Map Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-zinc-800 pb-3">
+            <div>
+              <span class="font-mono text-[10px] tracking-widest text-purple-400 uppercase">TACTICAL GRID // D&amp;D TOKEN BOARD</span>
+              <h2 class="text-base sm:text-lg font-extrabold text-white">กระดานแผนที่และวางโทเคน (ลากย้ายได้ทั้งเมาส์และนิ้ว)</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <button id="btn-map-add-me" type="button" class="font-mono px-2.5 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-600 text-white font-bold transition">
+                + วางตัวฉัน
+              </button>
+              <button id="btn-map-add-sin" type="button" class="admin-only hidden font-mono px-2.5 py-1.5 rounded-lg bg-red-800 hover:bg-red-700 text-white font-bold transition">
+                + วางบอส (Sin)
+              </button>
+              <button id="btn-map-add-token" type="button" class="font-mono px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 transition">
+                + เพิ่มโทเคน
+              </button>
+              <button id="btn-map-ping-mode" type="button" class="font-mono px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-amber-900/60 border border-zinc-700 text-amber-300 transition">
+                📍 โหมด Ping: ปิด
+              </button>
+              <label class="flex items-center gap-1.5 font-mono text-[11px] px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-300 cursor-pointer">
+                <input id="chk-map-snap" type="checkbox" checked class="accent-purple-500" />
+                ดูดเข้าช่อง
+              </label>
+            </div>
+          </div>
+
+          <!-- Admin Map Background & Grid Settings -->
+          <div class="admin-only hidden bg-zinc-950/80 border border-zinc-800 rounded-xl p-3 flex flex-wrap items-center gap-2 text-xs">
+            <input id="input-map-bg" type="url" placeholder="วางลิงก์รูปแผนที่พื้นหลัง (https://... .jpg/.png/.webp)"
+              class="flex-1 min-w-[200px] bg-zinc-900 border border-zinc-700 focus:border-purple-500 rounded-lg px-3 py-1.5 text-xs text-white outline-none" />
+            <button id="btn-map-set-bg" type="button" class="font-mono px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold transition">
+              ตั้งภาพพื้นหลัง
+            </button>
+            <button id="btn-map-clear-bg" type="button" class="font-mono px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition">
+              ล้างภาพ
+            </button>
+            <select id="sel-map-grid" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1.5 font-mono text-xs text-purple-200 outline-none">
+              <option value="12x8">Grid 12×8 (ใหญ่)</option>
+              <option value="16x10" selected>Grid 16×10 (มาตรฐาน)</option>
+              <option value="20x12">Grid 20×12 (กว้าง)</option>
+              <option value="24x15">Grid 24×15 (ละเอียด)</option>
+            </select>
+            <label class="flex items-center gap-1.5 font-mono text-[11px] px-2 py-1 text-zinc-300 cursor-pointer">
+              <input id="chk-map-show-grid" type="checkbox" checked class="accent-purple-500" />
+              เส้นตาราง
+            </label>
+            <button id="btn-map-clear-tokens" type="button" class="font-mono px-2.5 py-1.5 rounded-lg bg-red-950/70 hover:bg-red-800 border border-red-800 text-red-200 transition ml-auto">
+              ล้างโทเคนทั้งหมด
+            </button>
+          </div>
+
+          <!-- Selected Token Quick Inspector Bar -->
+          <div id="map-token-inspector" class="hidden bg-purple-950/30 border border-purple-700/70 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-[10px] uppercase text-purple-300">SELECTED:</span>
+              <input id="insp-tok-name" type="text" class="bg-zinc-950 border border-zinc-700 rounded px-2 py-1 text-xs font-bold text-white w-32 outline-none" />
+              <input id="insp-tok-label" type="text" placeholder="สถานะย่อ (เช่น 3/6)" class="bg-zinc-950 border border-zinc-700 rounded px-2 py-1 text-xs font-mono text-amber-300 w-32 outline-none" />
+              <select id="insp-tok-size" class="bg-zinc-950 border border-zinc-700 rounded px-2 py-1 font-mono text-xs text-zinc-200 outline-none">
+                <option value="S">ขนาด S</option>
+                <option value="M">ขนาด M</option>
+                <option value="L">ขนาด L (2×2)</option>
+                <option value="XL">ขนาด XL (บอส)</option>
+              </select>
+              <select id="insp-tok-color" class="bg-zinc-950 border border-zinc-700 rounded px-2 py-1 font-mono text-xs text-zinc-200 outline-none">
+                <option value="purple">ม่วง (Exorcist)</option>
+                <option value="red">แดง (Sin / ศัตรู)</option>
+                <option value="amber">ส้ม (Trace / สมุน)</option>
+                <option value="emerald">เขียว (NPC / พยาน)</option>
+                <option value="sky">ฟ้า (วัตถุ / จุดสำคัญ)</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-insp-tok-save" type="button" class="font-mono px-2.5 py-1 rounded bg-purple-600 hover:bg-purple-500 text-white font-bold">บันทึก</button>
+              <button id="btn-insp-tok-del" type="button" class="font-mono px-2.5 py-1 rounded bg-red-900 hover:bg-red-700 text-red-100">ลบโทเคน</button>
+              <button id="btn-insp-tok-close" type="button" class="font-mono px-2 py-1 rounded bg-zinc-800 text-zinc-400 hover:text-white">×</button>
+            </div>
+          </div>
+
+          <!-- Interactive Battlemap Canvas Container -->
+          <div class="w-full overflow-x-auto pb-1">
+            <div id="battlemap-stage"
+              class="relative w-full min-w-[540px] aspect-[16/10] bg-[#0d0d12] border-2 border-zinc-700 rounded-xl overflow-hidden shadow-2xl select-none">
+              <!-- Background Image Layer -->
+              <img id="battlemap-bg-img" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover pointer-events-none" />
+              <!-- Grid Overlay Layer -->
+              <div id="battlemap-grid" class="absolute inset-0 pointer-events-none"></div>
+              <!-- Ping Effects Layer -->
+              <div id="battlemap-pings" class="absolute inset-0 pointer-events-none z-20"></div>
+              <!-- Tokens Layer -->
+              <div id="battlemap-tokens" class="absolute inset-0 z-10"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-zinc-500">
+            <span>💡 คลิกค้างแล้วลากโทเคนเพื่อย้ายตำแหน่ง (ซิงก์ทันทีเมื่อปล่อย) | คลิกที่โทเคนเพื่อแก้ไขชื่อ/ขนาด/สถานะ</span>
+            <span id="map-token-count">โทเคนบนกระดาน: 0</span>
+          </div>
+        </section>
+      </div>
+
     </main>
   </div>
 
@@ -1147,8 +1268,8 @@
 
     // ==========================================
     // เปลี่ยนเลขเวอร์ชันตรงนี้ทุกครั้งที่อัปเดตไฟล์ใหม่
-    const APP_VERSION = "2.2.0";
-    const APP_UPDATE_NOTE = "จัดหน้าจอใหม่เป็นระบบ 4 แท็บ (กระดานล่า / ทอย&แชท / ชีท / โน้ต&เบาะแส) พร้อมช่องแชทในห้องและสมุดโน้ตส่วนตัว";
+    const APP_VERSION = "2.3.0";
+    const APP_UPDATE_NOTE = "เพิ่มหน้ากระดานแผนที่วางโทเคนสไตล์ D&D (ลากย้ายเรียลไทม์ ใส่ภาพแผนที่ เปิด Grid และ Ping ชี้จุดได้)";
     // ==========================================
     const PAGE_LOADED_AT = Date.now();
     const SESSION_STORAGE_KEY = "cain_vtt_session";
@@ -1158,6 +1279,10 @@
     let prevPressureVal = null;
     let activeTab = 'board';
     let lastLogCount = 0;
+    let lastMapPingTs = 0;
+    let selectedTokenId = null;
+    let mapPingMode = false;
+    let isDraggingToken = false;
 
     /* =====================================================================
      * 0. WEB AUDIO API SYNTHESIZED SFX ENGINE (ไม่ต้องโหลดไฟล์เสียงภายนอก)
@@ -2274,6 +2399,7 @@
             talismans: [],
             traumas: [],
             clues: [],
+            map: { bgUrl: '', showGrid: true, gridCols: 16, gridRows: 10, tokens: {}, ping: null },
             players: {},
             logs: [{
               type: 'system',
@@ -2335,6 +2461,7 @@
         $('admin-panel').classList.toggle('hidden', !isAdmin);
         $('exorcist-sheet').classList.toggle('hidden', isAdmin);
         $('wrap-divine-agony').classList.toggle('hidden', isAdmin);
+        $('btn-map-add-me').classList.toggle('hidden', isAdmin);
         $('tab-sheet-icon').textContent = isAdmin ? '🛡' : '📄';
         $('tab-sheet-label').textContent = isAdmin ? 'แผง ADMIN' : 'ชีทตัวละคร';
 
@@ -2405,6 +2532,7 @@
       renderPartyRoster(data);
       renderLogs(data);
       renderClues(data);
+      renderMap(data);
       if (state.role === 'admin') {
         renderAdminPanel(data);
       } else {
@@ -3869,7 +3997,7 @@
     $('btn-how-to-play').onclick = () => {
       openModal('❓ คู่มือการใช้งานฉบับย่อ (สำหรับผู้เล่น)', `
         <div class="space-y-2.5 text-xs text-zinc-300 leading-relaxed">
-          <div><strong class="text-purple-300">1. การสลับหน้าต่าง 4 แท็บ:</strong><br/>• <strong>🔍 กระดานล่า:</strong> ดู Tension, Pressure, Execution, คำถาม Trauma และเพื่อนร่วมทีม<br/>• <strong>🎲 ทอย &amp; แชท:</strong> เครื่องทอยเต๋า CAIN + บันทึกผลทอยและช่องแชทในห้อง<br/>• <strong>📄 ชีทตัวละคร:</strong> แก้ไขทักษะ เลือด บาป พลัง และอุปกรณ์ (เซฟอัตโนมัติ)<br/>• <strong>📝 โน้ต &amp; เบาะแส:</strong> แปะเบาะแสกลางให้เพื่อนเห็น และสมุดโน้ตส่วนตัว</div>
+          <div><strong class="text-purple-300">1. การสลับหน้าต่าง 5 แท็บ:</strong><br/>• <strong>🔍 กระดานล่า:</strong> ดู Tension, Pressure, Execution, คำถาม Trauma และเพื่อนร่วมทีม<br/>• <strong>🗺 แผนที่โทเคน:</strong> กระดานสไตล์ D&amp;D วางและลากโทเคนย้ายตำแหน่งหรือ Ping ชี้จุดได้<br/>• <strong>🎲 ทอย &amp; แชท:</strong> เครื่องทอยเต๋า CAIN + บันทึกผลทอยและช่องแชทในห้อง<br/>• <strong>📄 ชีทตัวละคร:</strong> แก้ไขทักษะ เลือด บาป พลัง และอุปกรณ์ (เซฟอัตโนมัติ)<br/>• <strong>📝 โน้ต &amp; เบาะแส:</strong> แปะเบาะแสกลางให้เพื่อนเห็น และสมุดโน้ตส่วนตัว</div>
           <div><strong class="text-purple-300">2. วิธีทอยเต๋าเร็วๆ:</strong><br/>คลิกที่ <strong>ชื่อทักษะ</strong> หรือปุ่ม <strong>ส่ง PSYCHE</strong> บนชีท ระบบจะดึงเต๋าพร้อมพาไปหน้าทอยเต๋าให้อัตโนมัติ</div>
           <div><strong class="text-purple-300">3. กฎทอยเต๋า CAIN:</strong><br/>• ปกติ: หน้า <strong>4+</strong> สำเร็จ | <strong>HARD:</strong> เฉพาะหน้า <strong>6</strong><br/>• <strong>0D:</strong> ทอย 2d6 เลือกหน้าต่ำสุด<br/>• <strong>RISKY:</strong> ทอย Risk Die คู่กัน (1=แย่มาก, 2-3=แย่กว่าคาด, 4-5=ตามคาด, 6=ดีกว่าคาด)</div>
         </div>
@@ -4088,6 +4216,386 @@
         $('handout-overlay').classList.remove('flex');
       }
     });
+
+    /* =====================================================================
+     * 12. TACTICAL BATTLEMAP & TOKENS ENGINE (D&D STYLE)
+     * ===================================================================== */
+    const TOKEN_COLORS = {
+      purple: 'bg-purple-700 border-purple-300 text-white shadow-purple-900/70',
+      red: 'bg-red-700 border-red-300 text-white shadow-red-900/70',
+      amber: 'bg-amber-600 border-amber-200 text-zinc-950 shadow-amber-900/70',
+      emerald: 'bg-emerald-600 border-emerald-200 text-white shadow-emerald-900/70',
+      sky: 'bg-sky-600 border-sky-200 text-white shadow-sky-900/70'
+    };
+
+    const TOKEN_SIZES = {
+      S: 'w-8 h-8 sm:w-9 sm:h-9 text-[10px]',
+      M: 'w-10 h-10 sm:w-12 sm:h-12 text-xs',
+      L: 'w-14 h-14 sm:w-16 sm:h-16 text-sm',
+      XL: 'w-20 h-20 sm:w-24 sm:h-24 text-base'
+    };
+
+    function getMapData() {
+      const m = state.roomData?.map || {};
+      return {
+        bgUrl: m.bgUrl || '',
+        showGrid: m.showGrid !== false,
+        gridCols: Number(m.gridCols || 16),
+        gridRows: Number(m.gridRows || 10),
+        tokens: (m.tokens && typeof m.tokens === 'object') ? m.tokens : {},
+        ping: m.ping || null
+      };
+    }
+
+    async function updateMapMeta(patch) {
+      if (!db || !state.roomCode) return;
+      try {
+        await update(ref(db, `cain_vtt/rooms/${state.roomCode}/map`), patch);
+      } catch (e) {
+        showToast('อัปเดตแผนที่ไม่สำเร็จ: ' + e.message, 'error');
+      }
+    }
+
+    function renderMap(data) {
+      if (isDraggingToken) return;
+      const m = getMapData();
+      const isAdmin = state.role === 'admin';
+
+      // Background Image
+      const bgImg = $('battlemap-bg-img');
+      if (m.bgUrl) {
+        bgImg.src = m.bgUrl;
+        bgImg.classList.remove('hidden');
+      } else {
+        bgImg.src = '';
+        bgImg.classList.add('hidden');
+      }
+
+      // Admin inputs sync
+      if (isAdmin) {
+        if (document.activeElement !== $('input-map-bg')) $('input-map-bg').value = m.bgUrl;
+        $('chk-map-show-grid').checked = m.showGrid;
+        $('sel-map-grid').value = `${m.gridCols}x${m.gridRows}`;
+      }
+
+      // Grid Overlay
+      const gridEl = $('battlemap-grid');
+      if (m.showGrid) {
+        gridEl.style.backgroundImage = `
+          linear-gradient(to right, rgba(255,255,255,0.12) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(255,255,255,0.12) 1px, transparent 1px)
+        `;
+        gridEl.style.backgroundSize = `${100 / m.gridCols}% ${100 / m.gridRows}%`;
+      } else {
+        gridEl.style.backgroundImage = 'none';
+      }
+
+      // Render Ping Animation if new
+      if (m.ping && m.ping.ts && m.ping.ts > lastMapPingTs && m.ping.ts > PAGE_LOADED_AT) {
+        lastMapPingTs = m.ping.ts;
+        spawnMapPingEffect(m.ping.x, m.ping.y, m.ping.actor);
+      } else if (m.ping && m.ping.ts && lastMapPingTs === 0) {
+        lastMapPingTs = m.ping.ts;
+      }
+
+      // Render Tokens
+      const container = $('battlemap-tokens');
+      container.innerHTML = '';
+      const tokenList = Object.values(m.tokens);
+      $('map-token-count').textContent = `โทเคนบนกระดาน: ${tokenList.length}`;
+
+      if (selectedTokenId && !m.tokens[selectedTokenId]) {
+        selectedTokenId = null;
+        $('map-token-inspector').classList.add('hidden');
+      }
+
+      tokenList.forEach(tok => {
+        const el = document.createElement('div');
+        const isSelected = tok.id === selectedTokenId;
+        const colorCls = TOKEN_COLORS[tok.color] || TOKEN_COLORS.purple;
+        const sizeCls = TOKEN_SIZES[tok.size] || TOKEN_SIZES.M;
+
+        el.className = `map-token absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 flex items-center justify-center font-extrabold shadow-lg cursor-grab active:cursor-grabbing ${colorCls} ${sizeCls} ${isSelected ? 'ring-4 ring-white/80 z-30' : 'z-10'}`;
+        el.style.left = `${tok.x}%`;
+        el.style.top = `${tok.y}%`;
+        el.dataset.id = tok.id;
+
+        if (tok.img) {
+          el.innerHTML = `<img src="${escapeHtml(tok.img)}" onerror="this.style.display='none'" class="w-full h-full rounded-full object-cover pointer-events-none" />`;
+        } else {
+          el.textContent = (tok.name || '?').slice(0, 2).toUpperCase();
+        }
+
+        // Name Tag underneath
+        const tag = document.createElement('div');
+        tag.className = 'absolute top-full mt-1 left-1/2 -translate-x-1/2 whitespace-nowrap bg-black/85 border border-zinc-700 text-zinc-100 text-[10px] font-mono px-1.5 py-0.5 rounded pointer-events-none shadow';
+        tag.textContent = tok.name + (tok.label ? ` [${tok.label}]` : '');
+        el.appendChild(tag);
+
+        // Pointer Drag & Select
+        el.addEventListener('pointerdown', (e) => {
+          if (mapPingMode) return;
+          e.stopPropagation();
+          el.setPointerCapture(e.pointerId);
+          const stage = $('battlemap-stage');
+          const rect = stage.getBoundingClientRect();
+          const startX = e.clientX;
+          const startY = e.clientY;
+          let moved = false;
+          let curX = tok.x;
+          let curY = tok.y;
+
+          isDraggingToken = true;
+          el.classList.add('z-40', 'scale-105');
+
+          const onMove = (ev) => {
+            if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 4) moved = true;
+            curX = Math.max(2, Math.min(98, ((ev.clientX - rect.left) / rect.width) * 100));
+            curY = Math.max(2, Math.min(98, ((ev.clientY - rect.top) / rect.height) * 100));
+            el.style.left = `${curX}%`;
+            el.style.top = `${curY}%`;
+          };
+
+          const onUp = async (ev) => {
+            el.removeEventListener('pointermove', onMove);
+            el.removeEventListener('pointerup', onUp);
+            el.removeEventListener('pointercancel', onUp);
+            el.classList.remove('z-40', 'scale-105');
+            isDraggingToken = false;
+
+            if (!moved) {
+              selectMapToken(tok);
+              return;
+            }
+
+            // Snap to Grid Center if enabled
+            if ($('chk-map-snap').checked) {
+              const cellW = 100 / m.gridCols;
+              const cellH = 100 / m.gridRows;
+              curX = Math.floor(curX / cellW) * cellW + cellW / 2;
+              curY = Math.floor(curY / cellH) * cellH + cellH / 2;
+              el.style.left = `${curX}%`;
+              el.style.top = `${curY}%`;
+            }
+
+            try {
+              await update(ref(db, `cain_vtt/rooms/${state.roomCode}/map/tokens/${tok.id}`), {
+                x: Number(curX.toFixed(2)),
+                y: Number(curY.toFixed(2))
+              });
+            } catch (err) {
+              showToast('ย้ายโทเคนไม่สำเร็จ', 'error');
+            }
+          };
+
+          el.addEventListener('pointermove', onMove);
+          el.addEventListener('pointerup', onUp);
+          el.addEventListener('pointercancel', onUp);
+        });
+
+        container.appendChild(el);
+      });
+    }
+
+    function selectMapToken(tok) {
+      selectedTokenId = tok.id;
+      $('insp-tok-name').value = tok.name || '';
+      $('insp-tok-label').value = tok.label || '';
+      $('insp-tok-size').value = tok.size || 'M';
+      $('insp-tok-color').value = tok.color || 'purple';
+      $('map-token-inspector').classList.remove('hidden');
+      renderMap(state.roomData);
+    }
+
+    function spawnMapPingEffect(x, y, actor) {
+      const layer = $('battlemap-pings');
+      const ring = document.createElement('div');
+      ring.className = 'map-ping-ring absolute w-14 h-14 rounded-full border-4 border-amber-400 shadow-lg';
+      ring.style.left = `${x}%`;
+      ring.style.top = `${y}%`;
+      layer.appendChild(ring);
+
+      const lbl = document.createElement('div');
+      lbl.className = 'absolute -translate-x-1/2 -translate-y-full -mt-3 font-mono text-[10px] font-bold bg-amber-500 text-zinc-950 px-2 py-0.5 rounded shadow';
+      lbl.style.left = `${x}%`;
+      lbl.style.top = `${y}%`;
+      lbl.textContent = `📍 ${actor || 'PING'}`;
+      layer.appendChild(lbl);
+
+      SFX.play('chat');
+      setTimeout(() => { ring.remove(); lbl.remove(); }, 1500);
+    }
+
+    async function createMapToken({ name, color = 'purple', size = 'M', img = '', label = '' }) {
+      const m = getMapData();
+      const id = 'tok_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+      const cellW = 100 / m.gridCols;
+      const cellH = 100 / m.gridRows;
+      const col = Math.floor(m.gridCols / 2) + Math.floor(Math.random() * 3) - 1;
+      const row = Math.floor(m.gridRows / 2) + Math.floor(Math.random() * 3) - 1;
+      const x = Number((col * cellW + cellW / 2).toFixed(2));
+      const y = Number((row * cellH + cellH / 2).toFixed(2));
+
+      await set(ref(db, `cain_vtt/rooms/${state.roomCode}/map/tokens/${id}`), {
+        id, name, color, size, img, label, x, y, owner: state.playerKey
+      });
+      showToast(`วางโทเคน "${name}" บนกระดานแล้ว`, 'success');
+    }
+
+    // Map Controls Bindings
+    $('btn-map-add-me').onclick = () => {
+      const sh = getMySheet();
+      createMapToken({
+        name: sh.name || state.playerName,
+        color: 'purple',
+        size: 'M',
+        img: sh.avatar || '',
+        label: `CAT ${sh.cat}`
+      });
+    };
+
+    $('btn-map-add-sin').onclick = () => {
+      const meta = state.roomData?.meta || {};
+      createMapToken({
+        name: meta.sinName || 'SIN',
+        color: 'red',
+        size: 'XL',
+        label: `${meta.sinType || 'OGRE'} CAT ${meta.sinCat ?? 1}`
+      });
+    };
+
+    $('btn-map-add-token').onclick = () => {
+      openModal('+ เพิ่มโทเคนบนกระดาน', `
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="block font-mono text-zinc-400 mb-1">ชื่อโทเคน</label>
+            <input id="m-tok-name" type="text" placeholder="เช่น ยาม, พยาน, กองไฟ, สมุน" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-white outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-mono text-zinc-400 mb-1">สี / ฝ่าย</label>
+              <select id="m-tok-color" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-2 py-2 text-white outline-none">
+                <option value="purple">ม่วง (Exorcist)</option>
+                <option value="red">แดง (Sin / บอส)</option>
+                <option value="amber" selected>ส้ม (สมุน / Trace)</option>
+                <option value="emerald">เขียว (NPC / พยาน)</option>
+                <option value="sky">ฟ้า (วัตถุ / จุดสำคัญ)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-mono text-zinc-400 mb-1">ขนาด</label>
+              <select id="m-tok-size" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-2 py-2 text-white outline-none">
+                <option value="S">S (เล็ก)</option>
+                <option value="M" selected>M (มาตรฐาน)</option>
+                <option value="L">L (ใหญ่ 2×2)</option>
+                <option value="XL">XL (มหึมา / บอส)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-mono text-zinc-400 mb-1">สถานะย่อ (ไม่บังคับ)</label>
+              <input id="m-tok-label" type="text" placeholder="เช่น 0/4" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-white outline-none" />
+            </div>
+            <div>
+              <label class="block font-mono text-zinc-400 mb-1">ลิงก์รูปภาพ (ไม่บังคับ)</label>
+              <input id="m-tok-img" type="url" placeholder="https://..." class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-white outline-none" />
+            </div>
+          </div>
+        </div>
+      `, [
+        { label: 'ยกเลิก', className: 'bg-zinc-800 text-zinc-300', onClick: closeModal },
+        {
+          label: 'วางโทเคน',
+          onClick: async () => {
+            const name = $('m-tok-name').value.trim();
+            if (!name) return;
+            await createMapToken({
+              name,
+              color: $('m-tok-color').value,
+              size: $('m-tok-size').value,
+              label: $('m-tok-label').value.trim(),
+              img: $('m-tok-img').value.trim()
+            });
+            closeModal();
+          }
+        }
+      ]);
+    };
+
+    $('btn-map-ping-mode').onclick = () => {
+      mapPingMode = !mapPingMode;
+      $('btn-map-ping-mode').textContent = mapPingMode ? '📍 โหมด Ping: เปิด (คลิกบนแผนที่)' : '📍 โหมด Ping: ปิด';
+      $('btn-map-ping-mode').classList.toggle('bg-amber-600', mapPingMode);
+      $('btn-map-ping-mode').classList.toggle('text-zinc-950', mapPingMode);
+      $('battlemap-stage').classList.toggle('cursor-crosshair', mapPingMode);
+    };
+
+    $('battlemap-stage').addEventListener('pointerdown', async (e) => {
+      if (!mapPingMode) {
+        if (e.target === $('battlemap-stage') || e.target === $('battlemap-tokens')) {
+          selectedTokenId = null;
+          $('map-token-inspector').classList.add('hidden');
+          renderMap(state.roomData);
+        }
+        return;
+      }
+      const rect = $('battlemap-stage').getBoundingClientRect();
+      const x = Number((((e.clientX - rect.left) / rect.width) * 100).toFixed(2));
+      const y = Number((((e.clientY - rect.top) / rect.height) * 100).toFixed(2));
+      await updateMapMeta({ ping: { x, y, actor: state.playerName, ts: Date.now() } });
+    });
+
+    $('btn-insp-tok-save').onclick = async () => {
+      if (!selectedTokenId) return;
+      await update(ref(db, `cain_vtt/rooms/${state.roomCode}/map/tokens/${selectedTokenId}`), {
+        name: $('insp-tok-name').value.trim() || 'Token',
+        label: $('insp-tok-label').value.trim(),
+        size: $('insp-tok-size').value,
+        color: $('insp-tok-color').value
+      });
+      showToast('อัปเดตโทเคนแล้ว', 'success');
+    };
+
+    $('btn-insp-tok-del').onclick = async () => {
+      if (!selectedTokenId) return;
+      const idToDel = selectedTokenId;
+      selectedTokenId = null;
+      $('map-token-inspector').classList.add('hidden');
+      await set(ref(db, `cain_vtt/rooms/${state.roomCode}/map/tokens/${idToDel}`), null);
+      showToast('ลบโทเคนออกจากกระดานแล้ว', 'info');
+    };
+
+    $('btn-insp-tok-close').onclick = () => {
+      selectedTokenId = null;
+      $('map-token-inspector').classList.add('hidden');
+      renderMap(state.roomData);
+    };
+
+    // Admin Map Controls
+    $('btn-map-set-bg').onclick = () => updateMapMeta({ bgUrl: $('input-map-bg').value.trim() });
+    $('btn-map-clear-bg').onclick = () => updateMapMeta({ bgUrl: '' });
+    $('chk-map-show-grid').onchange = () => updateMapMeta({ showGrid: $('chk-map-show-grid').checked });
+    $('sel-map-grid').onchange = () => {
+      const [cols, rows] = $('sel-map-grid').value.split('x').map(Number);
+      updateMapMeta({ gridCols: cols, gridRows: rows });
+    };
+    $('btn-map-clear-tokens').onclick = () => {
+      openModal('ล้างโทเคนทั้งหมด', 'ต้องการลบโทเคนทุกตัวออกจากแผนที่ใช่หรือไม่?', [
+        { label: 'ยกเลิก', className: 'bg-zinc-800 text-zinc-300', onClick: closeModal },
+        {
+          label: 'ล้างทั้งหมด',
+          className: 'bg-red-700 hover:bg-red-600 text-white',
+          onClick: async () => {
+            selectedTokenId = null;
+            $('map-token-inspector').classList.add('hidden');
+            await updateMapMeta({ tokens: {} });
+            closeModal();
+            showToast('ล้างโทเคนบนกระดานทั้งหมดแล้ว', 'info');
+          }
+        }
+      ]);
+    };
 
     // Boot Application
     updateDicePreview();
