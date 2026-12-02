@@ -311,6 +311,8 @@
       <!-- SHARED HUNT BOARD (กระดานกลางการล่า)                             -->
       <!-- ================================================================= -->
       <section class="cain-card border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4">
+          <div class="flex flex-wrap items-center gap-3">
             <span class="font-mono text-[11px] uppercase tracking-widest px-2 py-1 rounded bg-red-950/60 text-red-400 border border-red-800/70">TARGET // SIN</span>
             <!-- View Mode (Exorcist) -->
             <div id="sin-header-view" class="flex flex-wrap items-center gap-2">
@@ -854,6 +856,23 @@
 
               <!-- BODY & HEALTH -->
               <div class="cain-card border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
+                  <h3 class="font-mono text-xs font-bold text-red-400 uppercase tracking-wider">THE BODY // ร่างกายและสุขภาพ</h3>
+                  <span id="sh-stress-label" class="font-mono text-xs font-bold text-red-300">0/6</span>
+                </div>
+
+                <!-- Stress Talisman -->
+                <div class="space-y-1.5">
+                  <div class="text-[11px] font-mono text-zinc-400">STRESS (ความเครียด — เต็มแล้วรับเพิ่ม = บาดเจ็บ &amp; ล้าง)</div>
+                  <div id="sh-stress-boxes" class="flex items-center gap-1.5 flex-wrap"></div>
+                </div>
+
+                <!-- Brink of Death Alert -->
+                <div id="brink-of-death-alert" class="hidden bg-red-950/90 border-2 border-red-500 rounded-xl p-2.5 text-center animate-crimson">
+                  <div class="font-mono text-xs font-extrabold text-red-200 uppercase">☠ ON THE BRINK OF DEATH (ปากเหวแห่งความตาย)</div>
+                  <div class="text-[11px] text-red-300 mt-0.5">หากได้รับความเสียหายใดๆ เพิ่มเติมจะเสียชีวิตทันที (หรือเลือก Sin Overflow เพื่อท้าทายโชคชะตา)</div>
+                </div>
+
                 <!-- Injuries & Pathos -->
                 <div class="grid grid-cols-2 gap-3 pt-2 border-t border-zinc-800">
                   <div>
@@ -866,8 +885,29 @@
                   </div>
                 </div>
 
-                <!-- SIN OVERFLOW ALERT -->
-                <div id="sin-overflow-alert" class="hidden bg-red-950 border-2 border-red-500 rounded-xl p-3 text-center animate-crimson space-y-2">
+                <!-- Hooks -->
+                <div class="pt-2 border-t border-zinc-800 space-y-2">
+                  <div class="text-[11px] font-mono text-amber-400 uppercase">HOOKS (เงื่อนไขผูกมัด — 3 ขีดเต็ม)</div>
+                  <div class="flex gap-2">
+                    <input id="input-new-hook" type="text" placeholder="เช่น แผลเน่าเฟะ, เป็นที่ต้องการตัวของตำรวจ"
+                      class="flex-1 bg-zinc-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" />
+                    <button id="btn-add-hook" type="button" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-amber-700 text-xs font-mono text-white">+</button>
+                  </div>
+                  <div id="sh-hooks-list" class="space-y-1.5"></div>
+                </div>
+
+                <!-- Afflictions -->
+                <div class="pt-2 border-t border-zinc-800 space-y-2">
+                  <div class="text-[11px] font-mono text-red-400 uppercase">AFFLICTIONS (อาการผิดปกติ)</div>
+                  <div class="flex gap-2">
+                    <input id="input-new-affliction" type="text" placeholder="เช่น เชื้อราสีขาว, ปอดสีดำ"
+                      class="flex-1 bg-zinc-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" />
+                    <button id="btn-add-affliction" type="button" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-red-700 text-xs font-mono text-white">+</button>
+                  </div>
+                  <div id="sh-afflictions-list" class="flex flex-wrap gap-1.5"></div>
+                </div>
+              </div>
+
               <!-- PSYCHE & SIN -->
               <div class="cain-card border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-4">
                 <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
@@ -880,6 +920,28 @@
                   <div class="flex items-center justify-between gap-2">
                     <span id="sh-burst-title" class="text-[11px] font-mono text-zinc-400">PSYCHE BURSTS (3)</span>
                     <div id="sh-burst-boxes" class="flex items-center gap-1.5 flex-wrap"></div>
+                  </div>
+                </div>
+
+                <!-- SIN OVERFLOW ALERT -->
+                <div id="sin-overflow-alert" class="hidden bg-red-950 border-2 border-red-500 rounded-xl p-3 text-center animate-crimson space-y-2">
+                  <div class="font-mono text-xs font-extrabold text-red-200 uppercase">⚠ !! SIN OVERFLOW — บาปล้นทะลัก !! ⚠</div>
+                  <div class="text-[11px] text-red-300">เมื่อจบฉากต้องเลือกระหว่าง ยอมจำนน (กลายเป็น Imago) หรือ ทอยต้านทาน (1d6 + Sin Marks ≤ 6)</div>
+                  <button id="btn-overflow-resist" type="button" class="font-mono text-xs font-bold px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white transition">
+                    ทอยต้านทาน (RESISTANCE CHECK)
+                  </button>
+                </div>
+
+                <!-- Sin Meter -->
+                <div class="space-y-2 pt-2 border-t border-zinc-800">
+                  <div class="flex items-center justify-between gap-2">
+                    <div>
+                      <span class="text-[11px] font-mono text-red-400 uppercase">SIN METER</span>
+                      <span id="sh-sin-label" class="font-mono text-xs font-bold text-red-300 ml-1.5">0/10</span>
+                    </div>
+                    <button id="btn-take-sin-1d3" type="button" class="text-[10px] font-mono px-2.5 py-1 rounded-lg bg-red-950 hover:bg-red-800 border border-red-700 text-red-200 transition">
+                      ☠ ฝืนใช้พลัง (+1d3 Sin)
+                    </button>
                   </div>
                   <div id="sh-sin-boxes" class="grid grid-cols-5 gap-1.5"></div>
                   <div class="flex items-center justify-between text-[10px] font-mono text-zinc-500">
@@ -968,8 +1030,6 @@
                     </button>
                   </div>
                   <div id="sh-xp-boxes" class="flex items-center gap-1.5 flex-wrap"></div>
-                </div>
-                  <div id="sh-xp-boxes" class="flex items-center gap-2"></div>
                 </div>
                 <div>
                   <label class="block text-[11px] font-mono text-zinc-400 mb-1">ADVANCES (แต้มพัฒนา)</label>
@@ -2216,6 +2276,29 @@
         // Dynamic Stat Caps (รองรับสวัสดิการและความสามารถทะลุเพดาน)
         caps: { maxStressBase: 6, maxInjuries: 3, maxBursts: 3, sinCapBonus: 0, xpCap: 4, painkiller: false },
         skills,
+        stress: 0,
+        injuries: 0,
+        pathos: 0,
+        hooks: [],
+        afflictions: [],
+        psycheBursts: 3,
+        sin: 0,
+        sinCrossedOut: 0,
+        sinMarks: [],
+        agenda: 'BEAST',
+        agendaNotes: '',
+        blasphemy: 'TENSION',
+        blasphemyNotes: 'BLAST (พื้นฐาน: ใช้ 1 Burst + ทอย PSYCHE)',
+        xp: 0,
+        advances: 0,
+        scrip: 0,
+        maxKitPoints: 5,
+        kitPoints: 5,
+        kitItems: DEFAULT_KIT.map(item => ({ ...item })),
+        updatedAt: Date.now()
+      };
+    }
+
     function normalizeSheet(raw, roomCode, playerId, name) {
       const base = createDefaultExorcist(roomCode, playerId, name);
       return {
@@ -3327,6 +3410,8 @@
           saveMySheetNow();
         };
         afWrap.appendChild(tag);
+      });
+
       // Psyche Bursts (Dynamic maxBursts)
       document.getElementById('sh-burst-title').textContent = `PSYCHE BURSTS (สูงสุด ${st.maxBursts})`;
       const brWrap = document.getElementById('sh-burst-boxes');
@@ -3626,8 +3711,23 @@
     bindCap('sh-cap-sinbonus', 'sinCapBonus');
     bindCap('sh-cap-xp', 'xpCap');
     bindCap('sh-cap-painkiller', 'painkiller', true);
+
+    document.getElementById('btn-roll-psyche-skill').onclick = () => {
+      if (!state.mySheet) return;
+      const psyche = Math.ceil(Number(state.mySheet.cat || 1) / 2);
+      state.dice.skill = psyche;
+      document.getElementById('dice-action-label').value = `พลังจิต (PSYCHE / BLAST)`;
+      updateDicePreview();
+      showToast(`ส่ง PSYCHE (${psyche}D) เข้าตัวทอยเต๋าแล้ว`, 'info');
+    };
+
+    document.getElementById('btn-take-sin-1d3').onclick = async () => {
+      if (!state.mySheet) return;
+      const gain = Math.ceil(Math.random() * 3);
+      state.mySheet.sin = Number(state.mySheet.sin || 0) + gain;
       await saveMySheetNow();
       await pushLog({ title: `ฝืนใช้พลังจิต (+${gain} SIN)`, detail: `รับบาปเพิ่ม 1d3 = ${gain} (รวมปัจจุบัน: ${state.mySheet.sin})` });
+      SFX.glitch();
       showToast(`รับ Sin เพิ่ม +${gain}`, 'danger');
     };
 
