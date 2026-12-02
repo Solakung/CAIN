@@ -2245,19 +2245,6 @@
       }
     });
 
-    function normalizeSheet(raw, roomCode, playerId, name) {
-      const base = createDefaultExorcist(roomCode, playerId, name);
-      return {
-        ...base,
-        ...raw,
-        skills: { ...base.skills, ...(raw.skills || {}) },
-        hooks: Array.isArray(raw.hooks) ? raw.hooks : (raw.hooks ? Object.values(raw.hooks) : []),
-        afflictions: Array.isArray(raw.afflictions) ? raw.afflictions : (raw.afflictions ? Object.values(raw.afflictions) : []),
-        sinMarks: Array.isArray(raw.sinMarks) ? raw.sinMarks : (raw.sinMarks ? Object.values(raw.sinMarks) : []),
-        kitItems: Array.isArray(raw.kitItems) ? raw.kitItems : (raw.kitItems ? Object.values(raw.kitItems) : base.kitItems),
-      };
-    }
-
     function createDefaultExorcist(roomCode, playerId, name) {
       const skills = {};
       SKILLS_LIST.forEach(s => skills[s.key] = 1);
