@@ -41,9 +41,49 @@
       color: #f4f4f0;
       font-family: 'Noto Sans Thai', sans-serif;
       background-image:
-        radial-gradient(rgba(168, 85, 247, 0.08) 1px, transparent 0),
-        linear-gradient(to bottom, rgba(255,255,255,0.02) 1px, transparent 1px);
-      background-size: 24px 24px, 100% 48px;
+        radial-gradient(rgba(168, 85, 247, 0.1) 1px, transparent 0),
+        linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px),
+        radial-gradient(circle at 50% 0%, rgba(168, 85, 247, 0.12), transparent 55%);
+      background-size: 24px 24px, 100% 48px, 100% 100%;
+    }
+    /* Subtle CRT / Occult Terminal Scanline Overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.12) 0px,
+        rgba(0, 0, 0, 0.12) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      opacity: 0.35;
+    }
+    /* Bureaucratic Panel Corner Accents */
+    .cain-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(22, 22, 28, 0.96) 0%, rgba(16, 16, 20, 0.98) 100%);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+    .cain-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 24px;
+      height: 24px;
+      border-top: 2px solid rgba(168, 85, 247, 0.45);
+      border-right: 2px solid rgba(168, 85, 247, 0.45);
+      border-top-right-radius: 1rem;
+      pointer-events: none;
+    }
+    .cain-stamp {
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-shadow: 0 0 14px rgba(168, 85, 247, 0.35);
     }
     /* Custom Scrollbar */
     ::-webkit-scrollbar {
@@ -221,7 +261,7 @@
 
       <div class="mt-6 pt-4 border-t border-zinc-800 flex items-center justify-between text-[11px] font-mono text-zinc-500">
         <span id="auth-status">กำลังเชื่อมต่อเซิร์ฟเวอร์...</span>
-        <span id="lobby-version-badge" class="text-purple-400 font-bold">v2.0.1 // CLASSIFIED</span>
+        <span id="lobby-version-badge" class="text-purple-400 font-bold">v2.1.0 // CLASSIFIED</span>
       </div>
     </div>
   </section>
@@ -235,7 +275,7 @@
     <header class="sticky top-0 z-30 bg-[#09090b]/95 backdrop-blur border-b border-zinc-800 px-3 sm:px-5 py-2.5">
       <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-3">
-          <span class="font-mono font-extrabold text-lg tracking-widest bg-[#f4f4f0] text-[#09090b] px-2.5 py-0.5 rounded">CAIN</span>
+          <span class="font-mono font-extrabold text-lg tracking-widest bg-[#f4f4f0] text-[#09090b] px-2.5 py-0.5 rounded shadow">CAIN</span>
           <div class="text-xs font-mono">
             <span class="text-zinc-400">ROOM:</span>
             <span id="hdr-room-code" class="text-purple-400 font-bold ml-1">---</span>
@@ -244,6 +284,9 @@
         </div>
 
         <div class="flex items-center gap-2 text-xs">
+          <button id="btn-ref-tables" type="button" class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-purple-900/70 border border-purple-700/60 text-purple-200 transition">
+            📖 คู่มือ &amp; ตารางสุ่ม
+          </button>
           <button id="btn-view-handout" type="button" class="hidden font-mono text-[11px] px-2.5 py-1 rounded-lg bg-purple-950 hover:bg-purple-800 border border-purple-600 text-purple-200 transition">
             🖼 ดูภาพล่าสุด
           </button>
@@ -251,7 +294,7 @@
             class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 transition">
             🔊 SFX
           </button>
-          <span id="hdr-version-badge" class="font-mono text-[10px] px-2 py-1 rounded-full bg-purple-950/60 border border-purple-800 text-purple-300 hidden sm:inline">v2.0.1</span>
+          <span id="hdr-version-badge" class="font-mono text-[10px] px-2 py-1 rounded-full bg-purple-950/60 border border-purple-800 text-purple-300 hidden sm:inline">v2.1.0</span>
           <span id="hdr-conn-status" class="font-mono text-[10px] px-2 py-1 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-400">● CONNECTING</span>
           <span id="hdr-player-name" class="text-zinc-300 font-medium hidden sm:inline">---</span>
           <button id="btn-leave-room" class="font-mono text-xs px-3 py-1.5 rounded-lg border border-zinc-700 hover:border-red-500 hover:text-red-400 text-zinc-300 transition">
@@ -267,10 +310,7 @@
       <!-- ================================================================= -->
       <!-- SHARED HUNT BOARD (กระดานกลางการล่า)                             -->
       <!-- ================================================================= -->
-      <section class="bg-[#141418] border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-5">
-        <!-- Sin Header & Out of Control Alert -->
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-zinc-800 pb-4">
-          <div class="flex flex-wrap items-center gap-3">
+      <section class="cain-card border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-5">
             <span class="font-mono text-[11px] uppercase tracking-widest px-2 py-1 rounded bg-red-950/60 text-red-400 border border-red-800/70">TARGET // SIN</span>
             <!-- View Mode (Exorcist) -->
             <div id="sin-header-view" class="flex flex-wrap items-center gap-2">
@@ -345,14 +385,14 @@
             <div class="text-[11px] text-zinc-500 mt-1">ทุก 1 Pressure เพิ่มความจุ Execution +1</div>
           </div>
 
-          <!-- EXECUTION TALISMAN (6 + Pressure + CAT) -->
+          <!-- EXECUTION TALISMAN (7 + Pressure + CAT) -->
           <div class="bg-zinc-950/80 border border-purple-900/60 rounded-xl p-3.5 flex flex-col justify-between">
             <div class="flex items-center justify-between mb-2">
               <div>
                 <div class="font-mono text-xs font-bold text-purple-400 uppercase tracking-wider">EXECUTION (ยันต์การประหาร)</div>
-                <div class="text-[11px] text-zinc-400">ความจุอัตโนมัติ: 6 + Pressure + CAT</div>
+                <div class="text-[11px] text-zinc-400">ความจุอัตโนมัติ: 7 + Pressure + CAT</div>
               </div>
-              <span id="execution-count" class="font-mono text-sm font-bold text-purple-300">0/7</span>
+              <span id="execution-count" class="font-mono text-sm font-bold text-purple-300">0/8</span>
             </div>
             <div id="execution-boxes" class="flex items-center gap-1.5 my-2 flex-wrap"></div>
             <div class="text-[11px] text-zinc-500 mt-1">นอกวัง: โดน 4 ขีดจะหนีกลับวัง / ในวัง: เต็ม = ประหารได้</div>
@@ -436,9 +476,9 @@
         <!-- LEFT COLUMN (4 cols): CAIN DICE ENGINE & LIVE LOG -->
         <aside class="xl:col-span-4 space-y-5 xl:sticky xl:top-16">
           <!-- DICE ENGINE -->
-          <div class="bg-[#141418] border border-zinc-800 rounded-2xl p-4 shadow-xl space-y-4">
+          <div class="cain-card border border-zinc-800 rounded-2xl p-4 space-y-4">
             <div class="flex items-center justify-between border-b border-zinc-800 pb-2.5">
-              <h3 class="font-mono text-sm font-bold text-purple-400 uppercase tracking-wider">CAIN DICE ENGINE</h3>
+              <h3 class="font-mono text-sm font-bold text-purple-400 cain-stamp">CAIN DICE ENGINE</h3>
               <span id="dice-pool-preview" class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-700">1D</span>
             </div>
 
@@ -451,7 +491,7 @@
             <div class="grid grid-cols-2 gap-3">
               <!-- Skill Dice -->
               <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2.5">
-                <div class="text-[11px] font-mono text-zinc-400 mb-1.5">SKILL DICE (0-3D)</div>
+                <div class="text-[11px] font-mono text-zinc-400 mb-1.5">SKILL DICE (0-4D)</div>
                 <div class="flex items-center justify-between">
                   <button type="button" id="btn-skill-minus" class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 font-mono font-bold">-</button>
                   <span id="val-skill-dice" class="font-mono text-lg font-extrabold text-white">1</span>
@@ -527,7 +567,7 @@
           </div>
 
           <!-- LIVE ROLL LOG -->
-          <div class="bg-[#141418] border border-zinc-800 rounded-2xl p-4 shadow-xl">
+          <div class="cain-card border border-zinc-800 rounded-2xl p-4">
             <div class="flex items-center justify-between border-b border-zinc-800 pb-2 mb-3">
               <h3 class="font-mono text-xs font-bold text-zinc-300 uppercase tracking-wider">LIVE LOG // บันทึกเหตุการณ์</h3>
               <button id="btn-clear-logs" class="admin-only hidden text-[11px] font-mono text-zinc-500 hover:text-red-400">ล้างประวัติ</button>
@@ -545,7 +585,7 @@
           <!-- ADMIN SECRET PANEL (แสดงเฉพาะ Role: Admin)                      -->
           <!-- =============================================================== -->
           <div id="admin-panel" class="hidden space-y-5">
-            <div class="bg-[#141418] border-2 border-red-900/60 rounded-2xl p-4 sm:p-5 shadow-xl space-y-5">
+            <div class="cain-card border-2 border-red-900/60 rounded-2xl p-4 sm:p-5 space-y-5">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
                 <div>
                   <span class="font-mono text-[10px] uppercase tracking-widest bg-red-600 text-white px-2 py-0.5 rounded">CLASSIFIED // ADMIN ONLY</span>
@@ -605,7 +645,29 @@
                   </div>
                   <div id="cs-domains-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1 text-xs"></div>
                 </div>
+
+                <!-- SIN TRACE (สมุนประจำบาป) -->
+                <div class="bg-zinc-900/80 border border-zinc-800 rounded-lg p-3 space-y-1.5 text-xs">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-mono text-[10px] text-amber-400 uppercase font-bold">TRACE // สมุนประจำบาป (Free Reaction 1/รอบ)</span>
+                    <div class="flex gap-1.5">
+                      <button id="btn-spawn-trace-single" type="button" class="font-mono text-[10px] px-2 py-0.5 rounded bg-amber-950 hover:bg-amber-800 border border-amber-700 text-amber-200 transition">+ เสกยันต์เดี่ยว</button>
+                      <button id="btn-spawn-trace-group" type="button" class="font-mono text-[10px] px-2 py-0.5 rounded bg-red-950 hover:bg-red-800 border border-red-700 text-red-200 transition">+ เสกยันต์กลุ่ม</button>
+                    </div>
+                  </div>
+                  <div id="cs-trace-name" class="font-bold text-zinc-100"></div>
+                  <div id="cs-trace-desc" class="text-[11px] text-zinc-300 leading-relaxed"></div>
+                </div>
               </div>
+
+              <!-- OTHER OPPONENTS COMPENDIUM (ศัตรูอื่นๆ, Imago, Drifters, Binders) -->
+              <details class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-4">
+                <summary class="cursor-pointer font-mono text-xs font-bold text-amber-400 uppercase tracking-wider select-none flex items-center justify-between">
+                  <span>OTHER OPPONENTS // คลังศัตรูอื่นๆ (มนุษย์, บาปเทียม, Imago, Drifters, Binders)</span>
+                  <span class="text-[10px] text-zinc-500">คลิกเปิด/ปิด</span>
+                </summary>
+                <div id="admin-opponents-list" class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs max-h-80 overflow-y-auto pr-1"></div>
+              </details>
 
               <!-- HANDOUT / SIN ART BROADCASTER -->
               <div id="admin-handout-card" class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 space-y-3">
@@ -647,7 +709,7 @@
               <div class="bg-zinc-950/80 border border-purple-900/60 rounded-xl p-4 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <h3 class="font-mono text-xs font-bold text-purple-400 uppercase tracking-wider">ระบบอัปเดตเว็บ (LIVE UPDATE)</h3>
-                  <span id="admin-current-ver" class="font-mono text-[11px] px-2 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-800">เวอร์ชันปัจจุบัน: v2.0.1</span>
+                  <span id="admin-current-ver" class="font-mono text-[11px] px-2 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-800">เวอร์ชันปัจจุบัน: v2.1.0</span>
                 </div>
                 <div class="flex flex-col sm:flex-row gap-2">
                   <input id="input-update-ping-note" type="text" placeholder="ข้อความแจ้งเพื่อน (ไม่บังคับ) เช่น แก้บั๊กปุ่มทอยเต๋าแล้ว"
@@ -667,7 +729,7 @@
           <div id="exorcist-sheet" class="hidden space-y-5">
 
             <!-- SHEET HEADER / PROFILE -->
-            <div class="bg-[#141418] border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+            <div class="cain-card border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-3">
                 <div>
                   <span class="font-mono text-[10px] tracking-widest text-zinc-400 uppercase">REGISTERED EXORCIST // CAIN</span>
@@ -717,35 +779,86 @@
                   <div class="text-[9px] font-mono text-zinc-500 mt-0.5">เลื่อน CAT: 1, 2, 4, 7</div>
                 </div>
               </div>
+
+              <!-- 5 SECRET CHARACTER CREATION QUESTIONS (p.44) & DYNAMIC STAT CAPS -->
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-2 border-t border-zinc-800">
+                <details class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-3">
+                  <summary class="cursor-pointer font-mono text-[11px] font-bold text-purple-300 uppercase select-none">
+                    📄 คำถามลับสร้างผู้ปัดเป่า (5 ข้อ — หน้า 44)
+                  </summary>
+                  <div class="mt-2.5 space-y-2 text-xs">
+                    <div>
+                      <label class="block text-[10px] text-zinc-400 mb-0.5">1. คุณแสดงพลังออกมาครั้งแรกได้อย่างไร?</label>
+                      <input id="sh-q1" type="text" placeholder="เหตุการณ์ปลุกพลัง..." class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] text-zinc-400 mb-0.5">2. เมล็ดพันธุ์แห่งบาป (Sin-seed) อยู่ในสมองหรือหัวใจ?</label>
+                      <select id="sh-q2" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-purple-200 outline-none">
+                        <option value="สมอง (Brain)">สมอง (Brain — ปกติ)</option>
+                        <option value="หัวใจ (Heart)">หัวใจ (Heart — หายาก)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-[10px] text-zinc-400 mb-0.5">3. คุณซ่อนอะไรไว้ในส่วนที่ลึกที่สุดของตัวคุณ?</label>
+                      <input id="sh-q3" type="text" placeholder="ความลับลึกสุดใจ..." class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" />
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                      <div>
+                        <label class="block text-[10px] text-zinc-400 mb-0.5">4. มือของคุณคือมือของคุณใช่ไหม?</label>
+                        <input id="sh-q4" type="text" placeholder="ใช่ / ไม่..." class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" />
+                      </div>
+                      <div>
+                        <label class="block text-[10px] text-zinc-400 mb-0.5">5. จำใบหน้าของแม่คุณได้หรือไม่?</label>
+                        <input id="sh-q5" type="text" placeholder="ได้ / เลือนราง..." class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" />
+                      </div>
+                    </div>
+                  </div>
+                </details>
+
+                <details class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-3">
+                  <summary class="cursor-pointer font-mono text-[11px] font-bold text-amber-300 uppercase select-none">
+                    ⚙ ปรับเพดานค่าสถานะพิเศษ (Stat Caps / สวัสดิการ / ความสามารถ)
+                  </summary>
+                  <div class="mt-2.5 grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] font-mono">
+                    <div>
+                      <label class="block text-[10px] text-zinc-400 mb-0.5">Max Stress พื้นฐาน</label>
+                      <input id="sh-cap-stress" type="number" min="4" max="10" value="6" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-white outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] text-zinc-400 mb-0.5">Max Injuries</label>
+                      <input id="sh-cap-inj" type="number" min="2" max="5" value="3" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-white outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] text-zinc-400 mb-0.5">Max Bursts</label>
+                      <input id="sh-cap-burst" type="number" min="1" max="8" value="3" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-white outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] text-zinc-400 mb-0.5">Sin Cap โบนัส (+)</label>
+                      <input id="sh-cap-sinbonus" type="number" min="0" max="6" value="0" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-white outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] text-zinc-400 mb-0.5">XP ต่อ Advance</label>
+                      <input id="sh-cap-xp" type="number" min="4" max="8" value="4" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-white outline-none" />
+                    </div>
+                    <label class="flex items-center gap-1.5 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 cursor-pointer self-end">
+                      <input id="sh-cap-painkiller" type="checkbox" class="accent-purple-500" />
+                      <span class="text-[10px] text-purple-200">Painkiller</span>
+                    </label>
+                  </div>
+                </details>
+              </div>
             </div>
 
             <!-- BODY, STRESS, PSYCHE & SIN -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
 
               <!-- BODY & HEALTH -->
-              <div class="bg-[#141418] border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
-                <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
-                  <h3 class="font-mono text-xs font-bold text-zinc-300 uppercase tracking-wider">THE BODY // สุขภาพและความเครียด</h3>
-                  <span id="sh-stress-label" class="font-mono text-xs font-bold text-red-400">0/6</span>
-                </div>
-
-                <!-- Brink of Death Alert -->
-                <div id="brink-of-death-alert" class="hidden bg-red-950 border-2 border-red-600 rounded-xl p-2.5 text-center animate-crimson">
-                  <div class="font-mono text-xs font-extrabold text-red-200 tracking-wider">☠ ON THE BRINK OF DEATH (ปากเหวแห่งความตาย) ☠</div>
-                  <div class="text-[11px] text-red-300">หากได้รับความเสียหายอีกแม้แต่นิดเดียว จะเสียชีวิตทันที (หรือเลือก Sin Overflow เพื่อท้าทายชะตากรรม)</div>
-                </div>
-
-                <!-- Stress Talisman -->
-                <div>
-                  <div class="text-[11px] font-mono text-zinc-400 mb-1.5">STRESS TALISMAN (เพดานลดลง 1 ต่อ 1 อาการบาดเจ็บ)</div>
-                  <div id="sh-stress-boxes" class="flex items-center gap-2 flex-wrap"></div>
-                </div>
-
+              <div class="cain-card border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-4">
                 <!-- Injuries & Pathos -->
                 <div class="grid grid-cols-2 gap-3 pt-2 border-t border-zinc-800">
                   <div>
-                    <div class="text-[11px] font-mono text-red-400 mb-1.5">INJURIES (0-3)</div>
-                    <div id="sh-injury-boxes" class="flex items-center gap-2"></div>
+                    <div id="sh-injury-title" class="text-[11px] font-mono text-red-400 mb-1.5">INJURIES (0-3)</div>
+                    <div id="sh-injury-boxes" class="flex items-center gap-2 flex-wrap"></div>
                   </div>
                   <div>
                     <div class="text-[11px] font-mono text-purple-400 mb-1.5">PATHOS (0-3)</div>
@@ -753,31 +866,10 @@
                   </div>
                 </div>
 
-                <!-- Hooks -->
-                <div class="pt-2 border-t border-zinc-800 space-y-2">
-                  <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-mono text-zinc-400 uppercase">HOOKS (เงื่อนไขผูกมัด — 3 ขีด)</span>
-                  </div>
-                  <div class="flex gap-2">
-                    <input id="input-new-hook" type="text" placeholder="เพิ่ม Hook (เช่น แผลเน่าเฟะ)" class="flex-1 bg-zinc-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" />
-                    <button id="btn-add-hook" type="button" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-purple-700 text-xs font-mono text-white">+</button>
-                  </div>
-                  <div id="sh-hooks-list" class="space-y-1.5"></div>
-                </div>
-
-                <!-- Afflictions -->
-                <div class="pt-2 border-t border-zinc-800 space-y-2">
-                  <span class="text-[11px] font-mono text-zinc-400 uppercase">AFFLICTIONS (อาการผิดปกติ)</span>
-                  <div class="flex gap-2">
-                    <input id="input-new-affliction" type="text" placeholder="เพิ่มอาการผิดปกติ..." class="flex-1 bg-zinc-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" />
-                    <button id="btn-add-affliction" type="button" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-red-700 text-xs font-mono text-white">+</button>
-                  </div>
-                  <div id="sh-afflictions-list" class="flex flex-wrap gap-1.5"></div>
-                </div>
-              </div>
-
+                <!-- SIN OVERFLOW ALERT -->
+                <div id="sin-overflow-alert" class="hidden bg-red-950 border-2 border-red-500 rounded-xl p-3 text-center animate-crimson space-y-2">
               <!-- PSYCHE & SIN -->
-              <div class="bg-[#141418] border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+              <div class="cain-card border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-4">
                 <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
                   <h3 class="font-mono text-xs font-bold text-purple-400 uppercase tracking-wider">PSYCHE &amp; SIN // พลังจิตและบาป</h3>
                   <span id="sh-psyche-val" class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-700">PSYCHE: 1D</span>
@@ -785,34 +877,9 @@
 
                 <!-- Psyche Bursts -->
                 <div class="space-y-2">
-                  <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-mono text-zinc-400">PSYCHE BURSTS (เริ่มต้น 3)</span>
-                    <div id="sh-burst-boxes" class="flex items-center gap-2"></div>
-                  </div>
-                  <div class="grid grid-cols-2 gap-2">
-                    <button id="btn-spend-burst" type="button" class="text-xs font-mono py-2 px-2 rounded-lg bg-purple-950/70 hover:bg-purple-900 border border-purple-700 text-purple-200 transition">
-                      ใช้ 1 Burst
-                    </button>
-                    <button id="btn-push-sin" type="button" class="text-xs font-mono py-2 px-2 rounded-lg bg-red-950/70 hover:bg-red-900 border border-red-700 text-red-200 transition">
-                      ฝืนใช้พลัง (+1d3 Sin)
-                    </button>
-                  </div>
-                </div>
-
-                <!-- SIN OVERFLOW ALERT -->
-                <div id="sin-overflow-alert" class="hidden bg-red-950 border-2 border-red-500 rounded-xl p-3 text-center animate-crimson space-y-2">
-                  <div class="font-mono text-xs font-extrabold text-red-200 tracking-widest">⚠ !! SIN OVERFLOW — บาปล้นทะลัก !! ⚠</div>
-                  <div class="text-[11px] text-red-300">เมื่อจบฉาก ต้องเลือก ยอมจำนน (กลายเป็น Imago) หรือทอย Resistance Check</div>
-                  <button id="btn-overflow-resist" type="button" class="w-full py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-mono text-xs font-bold">
-                    ทอย SIN RESISTANCE CHECK ทันที
-                  </button>
-                </div>
-
-                <!-- Sin Meter -->
-                <div class="pt-2 border-t border-zinc-800 space-y-2">
-                  <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-mono text-zinc-400">SIN METER (คลิกเพิ่ม/ลด | คลิกขวาเพื่อกากบาทถาวร)</span>
-                    <span id="sh-sin-label" class="font-mono text-xs font-bold text-red-400">0/10</span>
+                  <div class="flex items-center justify-between gap-2">
+                    <span id="sh-burst-title" class="text-[11px] font-mono text-zinc-400">PSYCHE BURSTS (3)</span>
+                    <div id="sh-burst-boxes" class="flex items-center gap-1.5 flex-wrap"></div>
                   </div>
                   <div id="sh-sin-boxes" class="grid grid-cols-5 gap-1.5"></div>
                   <div class="flex items-center justify-between text-[10px] font-mono text-zinc-500">
@@ -845,9 +912,9 @@
             </div>
 
             <!-- REGISTERED SKILLS -->
-            <div class="bg-[#141418] border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+            <div class="cain-card border border-zinc-800 rounded-2xl p-4 sm:p-5">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-2.5 mb-3">
-                <h3 class="font-mono text-xs font-bold text-zinc-300 uppercase tracking-wider">REGISTERED SKILLS // ทักษะ (คลิกชื่อทักษะเพื่อส่งเข้าตัวทอยเต๋า)</h3>
+                <h3 class="font-mono text-xs font-bold text-zinc-300 uppercase tracking-wider">REGISTERED SKILLS // ทักษะ (คลิกชื่อส่งเข้าตัวทอย | จุดที่ 4 = 4D จาก Sin Mark)</h3>
                 <button id="btn-roll-psyche-skill" type="button" class="text-xs font-mono px-3 py-1 rounded-lg bg-purple-950 hover:bg-purple-800 border border-purple-700 text-purple-200 transition">
                   ส่ง PSYCHE เข้าตัวทอย
                 </button>
@@ -858,7 +925,7 @@
             <!-- AGENDA & BLASPHEMIES -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
               <!-- Agenda -->
-              <div class="bg-[#141418] border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
+              <div class="cain-card border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-3">
                 <h3 class="font-mono text-xs font-bold text-zinc-300 uppercase tracking-wider border-b border-zinc-800 pb-2">AGENDA // วาระซ่อนเร้น</h3>
                 <select id="sh-agenda" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs font-bold text-purple-300 outline-none"></select>
                 <div id="sh-agenda-items" class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-3 text-xs space-y-1.5"></div>
@@ -874,7 +941,7 @@
               </div>
 
               <!-- Blasphemies -->
-              <div class="bg-[#141418] border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
+              <div class="cain-card border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-3">
                 <h3 class="font-mono text-xs font-bold text-purple-400 uppercase tracking-wider border-b border-zinc-800 pb-2">BLASPHEMY // พลังนอกรีต</h3>
                 <select id="sh-blasphemy" class="w-full bg-zinc-950 border border-purple-800 rounded-lg px-3 py-2 text-xs font-bold text-purple-300 outline-none"></select>
                 <div id="sh-blasphemy-desc" class="bg-purple-950/20 border border-purple-900/50 rounded-xl p-2.5 text-xs text-purple-200"></div>
@@ -891,15 +958,17 @@
             </div>
 
             <!-- PROGRESSION & KIT -->
-            <div class="bg-[#141418] border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+            <div class="cain-card border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-4">
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-b border-zinc-800 pb-4">
                 <div>
                   <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[11px] font-mono text-zinc-400">EXPERIENCE (4 XP = 1 ADV)</span>
+                    <span id="sh-xp-title" class="text-[11px] font-mono text-zinc-400">EXPERIENCE (4 XP = 1 ADV)</span>
                     <button id="btn-xp-checklist" type="button" class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950 hover:bg-emerald-800 border border-emerald-700 text-emerald-200 transition">
                       📋 เช็กลิสต์ XP
                     </button>
                   </div>
+                  <div id="sh-xp-boxes" class="flex items-center gap-1.5 flex-wrap"></div>
+                </div>
                   <div id="sh-xp-boxes" class="flex items-center gap-2"></div>
                 </div>
                 <div>
@@ -957,8 +1026,8 @@
 
     // ==========================================
     // เปลี่ยนเลขเวอร์ชันตรงนี้ทุกครั้งที่อัปเดตไฟล์ใหม่
-    const APP_VERSION = "2.0.1";
-    const APP_UPDATE_NOTE = "ปรับปรุงระบบเชื่อมต่อ Firebase RTDB ให้เริ่มทำงานทันทีตั้งแต่โหลดหน้าเว็บ";
+    const APP_VERSION = "2.1.0";
+    const APP_UPDATE_NOTE = "ครบ 100% ตามคู่มือ: สูตร Execution 7+P+CAT, ทักษะ 4D, Stat Caps, คลังศัตรู+สมุน, ร้านค้า CASTLE ครบทุกหมวด, ตารางสุ่มพิเศษ และตกแต่ง UI";
     // ==========================================
     const PAGE_LOADED_AT = Date.now();
     const SESSION_STORAGE_KEY = "cain_vtt_session";
@@ -1433,6 +1502,7 @@
         attacks: 'ฟัน, กรงเล็บ, น้ำเน่าเหม็น, ของเหลวสีดำ (1: 5 Str | 2-3: 3 Str | 4+: 2 Str)',
         severeAttack: { name: 'PULVERIZE (บดขยี้ให้แหลกลาญ)', desc: 'เริ่ม 6d6 เอาออก 1 ลูกต่อข้อที่ตอบ "ใช่" (มีคนช่วย/จับของใกล้ตัว/มีแสงหรือความร้อน/Ogre เสียสมาธิ) รับ 1 Stress ต่อเต๋า; ออก 1 = บาดเจ็บ+แขนขาแหลก; ออก 1 สองลูก = แขน/ขาขาดถาวร!' },
         traumas: ['ใครหรืออะไรที่ผลักคุณตกลงไปในหลุมนี้?', 'ใครหรืออะไรที่รั้งคุณไว้ไม่ให้ดิ่งลงเหว?', 'สิ่งที่คุณรู้สึกอับอายที่สุดคืออะไร?'],
+        trace: { name: 'Stumblers (ตัวโซเซ)', single: 2, group: 4, large: 6, desc: 'สลายนอกไอพิษ | เชื่องช้า (+1D เมื่อใช้ประโยชน์จากความช้า) | รับขีด -1 จากกายภาพ | โจมตี: 1:4 Str, 2-3:3 Str, 4+:2 Str' },
         afflictions: [
           '1. เชื้อราสีขาว: -1 เต๋าพักผ่อน ห้ามกิน/ใช้ของสิ้นเปลือง',
           '2. แขนขาถูกแช่แข็ง: กิจกรรมที่ใช้แขน/ขามากกว่า 1 ข้างกลายเป็น Hard',
@@ -1459,6 +1529,7 @@
         attacks: 'ใบมีดคมกริบ, ปืน, กรงเล็บยืดหยุ่น, คำสั่งเสียงพลังจิต (1: 5 Str | 2-3: 3 Str | 4+: 2 Str)',
         severeAttack: { name: 'MARRIAGE (การแต่งงาน)', desc: 'เริ่ม 6d6 เอาออกต่อข้อ "ใช่" (อยู่ไกล/มีความรัก/ผู้ช่วยแคร์คุณ/Idol เสียสมาธิ) ออก 1 = ตอบว่าปรารถนาใครในทีมแล้วหลอมเนื้อเยื่อติดกัน (ต้อง Teamwork เท่านั้น); ไม่มีใคร = Injury+สลบ' },
         traumas: ['ความฝันของคุณคืออะไร?', 'ทำไมคุณถึงล้มเลิกความฝันของคุณ?', 'ทำไมคุณถึงคิดว่าตัวคุณไม่สามารถเป็นที่รักได้?'],
+        trace: { name: 'Cultists (สาวก)', single: 2, group: 4, large: 6, desc: 'มนุษย์ที่ถูกล้างสมอง ภักดีต่อ Idol โดยสมบูรณ์ | โจมตีด้วยมือเปล่า/อาวุธฉวยโอกาส (1:4 Str, 2-3:3 Str, 4+:2 Str) | ภัยคุกคาม: ชักปืน, รัดคอ, ดึงพยานเข้าฉาก' },
         afflictions: [
           '1. หลงใหล: เลือกเพื่อน 1 คน หากลงมือโดยไม่มี Setup/Teamwork จากเขา รับ 1 Stress',
           '2. ยึดตัวเองเป็นศูนย์กลาง: รับ 2 Stress หากเข้าร่วม Teamwork/Setup',
@@ -1485,6 +1556,7 @@
         attacks: 'ฟันแหลมคม, กรงเล็บใบมีด, เดือยกระดูก, อาวุธโชกเลือด (1: 5 Str | 2-3: 3 Str | 4+: 2 Str)',
         severeAttack: { name: 'APOPLEXY (คลุ้มคลั่ง)', desc: 'เริ่ม 5d6 เอาออกต่อข้อ "ใช่" (มีดาบ/เยือกเย็น/มีโล่/Hound เสียสมาธิ) จับแยกกลุ่มแล้วรัวโจมตี: 1 Str ต่อเต๋า; ออก 1 = +2 Str และโดนถลกผิวหนังเป็นแผลเป็นถาวร' },
         traumas: ['ใครที่ทำผิดต่อคุณ?', 'คุณถูกทำผิดด้วยอย่างไร?', 'อะไรที่คุณไม่เต็มใจที่จะเสียสละ?'],
+        trace: { name: 'Myrmidons (เมอร์มิดอน)', single: 2, group: 4, large: 6, desc: 'สร้าง +1 Stress ใส่ผู้ปัดเป่าที่บาดเจ็บ | อาการบาดเจ็บสุดท้าย = ฉีกขาดครึ่งตายทันที | ไอน้ำสีเลือด (1-2): ออกแรง/พูดต้องรับ 1 Str ก่อน' },
         afflictions: [
           '1. ความโกรธเกรี้ยวสีเลือด: +1D โจมตี/รุนแรง แต่รับ 1 Stress เมื่อทำอย่างอื่น',
           '2. เลือดออกตา: ยอมรับ 1d3 Stress เพื่อรับ 1 Psyche Burst ได้',
@@ -1511,6 +1583,7 @@
         attacks: 'เขี้ยวพิษ, กรงเล็บจำนวนมาก, ร่างคดเคี้ยว, พ่นพิษแรงดันสูง (1: 5 Str | 2-3: 3 Str | 4+: 2 Str)',
         severeAttack: { name: 'VITRIOL (กรดกำมะถัน)', desc: 'เริ่ม 6d6 เอาออกต่อข้อ "ใช่" (เคลื่อนที่เร็ว/ผู้ช่วยดึงตัวได้/ให้อภัยโฮสต์ได้/Centipede เสียสมาธิ) ออก 1 = Injury+แผลเป็นกรด; ออก 1 สองลูก = ตายทันที หรือ Sin Overflow!' },
         traumas: ['คุณกำลังพยายามหลบหนีจากอะไร?', 'คุณเกลียดอะไรมากที่สุดในความเป็นมนุษย์?', 'สิ่งที่คุณเสียใจที่สุดคืออะไร?'],
+        trace: { name: 'Infested (ผู้ติดเชื้อ)', single: 1, group: 3, large: 5, desc: 'พลังโจมตีเป็นวงกว้างได้ +1D | โจมตี: 1:4 Str, 2-3:3 Str, 4+:2 Str | Risk=1: เรียกพวกเพิ่ม +1d3 ขีด หรือกัดติด Centipede Bite' },
         afflictions: [
           '1. เดือดดาล: เลือกเพื่อน 1 คน ทุกครั้งที่เขาทอยได้ 6 คุณรับ 1 Stress',
           '2. แขนขาเนื้อตาย: แขน/ขาเริ่มเน่า กิจกรรมที่ใช้ส่วนนั้นกลายเป็น Hard',
@@ -1537,6 +1610,7 @@
         attacks: 'หมัด/ลูกเตะบดขยี้, ลิ้นกล้ามเนื้อ, พ่นเลือดแรงดันสูงจากตา (1: 5 Str | 2-3: 3 Str | 4+: 2 Str)',
         severeAttack: { name: 'GRAND FINESSE (แคล่วคล่องขั้นสุด)', desc: 'เริ่ม 6d6 เอาออกต่อข้อ "ใช่" (ยอมรับพลังตัวเอง/เพื่อนแตะตัวได้/ยอมเสียอุปกรณ์ที่ติ๊กไว้/Toad เสียสมาธิ) ออก 1 = ขโมยพลังจิตกลายเป็นเงา 3 ขีด (หรือ 5 ขีดถ้าออก 1 สองลูก) วิ่งหนี!' },
         traumas: ['คุณสมควรได้รับอะไรที่ถูกปฏิเสธไม่ให้คุณได้รับ?', 'ในขณะที่คุณกำลังอดอยาก ใครกำลังเฉลิมฉลองกินเลี้ยงอยู่?', 'คุณขีดเส้นแบ่งขอบเขตไว้ตรงไหน?'],
+        trace: { name: 'Toadspawn (สมุนคางคก)', single: 1, group: 3, large: 5, desc: 'แก๊งสเตอร์/บอดี้การ์ดติดอาวุธปืนและรถตู้ | โจมตี: 1:4 Str, 2-3:3 Str, 4+:2 Str | Risk=1: ขอกำลังเสริมเพิ่ม +1d3 ขีด' },
         afflictions: [
           '1. ใจลอย: ทุกครั้งที่ทอย Risk ได้ 1 ลบ 1 KP',
           '2. โรคผอมแห้ง: ลด Max Stress -1 ทุกครั้งที่ Rest (เหลือ 0 = ตายทันที)',
@@ -1563,6 +1637,7 @@
         attacks: 'ใบมีดส่องประกาย, ถุงมือเกราะ, อาวุธยุคกลาง, ลำแสงไฟระยะไกล (1: 5 Str | 2-3: 3 Str | 4+: 2 Str)',
         severeAttack: { name: 'JUDGEMENT (การพิพากษา)', desc: 'เริ่ม 6d6 เอาออกต่อข้อ "ใช่" (บริสุทธิ์จากอาชญากรรม/ไม่โกหกขี้โกง/ใช้ชีวิตตามอุดมการณ์/Lord เสียสมาธิ) รับ 1 Str ต่อเต๋า; ทุกหน้า 1 รับเพิ่ม 1d6 Sin!' },
         traumas: ['คุณสูญเสียอะไรไป?', 'อะไรคือสิ่งสำคัญที่สุดที่คุณอยากจะแก้ไขเกี่ยวกับโลกใบนี้?', 'คุณเสียใจที่ต้องทิ้งใครไว้เบื้องหลังเมื่อคุณก้าวขึ้นสู่อาณาจักรของคุณ?'],
+        trace: { name: 'Guards (ยามรักษาการณ์)', single: 2, group: 4, large: 6, desc: 'อยู่ได้เฉพาะในอาณาจักร | อาวุธโหดร้ายและประสาทสัมผัสดีเยี่ยม | Risk 1-2: ส่งสัญญาณเตือนภัยฟื้นขีด +1d3' },
         afflictions: [
           '1. ควบคุมความเป็นจริง: ต้องจ่าย 1 Stress เพื่อใช้ KP ในอาณาจักร',
           '2. ความเจ็บปวดจากการสูญเสีย: เมื่อ Lord/โฮสต์เจ็บ คุณรับ 1 Stress ด้วย',
@@ -1643,26 +1718,107 @@
     };
 
     const CASTLE_SHOP_ITEMS = [
+      // อาวุธประจำกาย
       { id: 'shop_wpn', cat: 'อาวุธประจำกาย', name: 'อัปเกรดอาวุธประจำกาย (+1 CAT สูงสุด CAT 3)', cost: 3, kp: 0, special: 'upgradeWeapon', desc: 'อัปเกรดทั้งปืนและอาวุธประชิดพร้อมกัน' },
+      // ยา / เรื่องลี้ลับ (ครบทั้ง 10 ชิ้น หน้า 83)
       { id: 'shop_qlip', cat: 'ยา / เรื่องลี้ลับ', name: 'คลิปปอธ (Qlippoth) [สิ้นเปลือง]', cost: 2, kp: 1, desc: 'บดขยี้เพื่อฟื้นฟู Psyche Burst 3 หน่วย' },
       { id: 'shop_gherb', cat: 'ยา / เรื่องลี้ลับ', name: 'สมุนไพรสีเขียว (Green Herb) [สิ้นเปลือง]', cost: 2, kp: 1, desc: 'รักษา Stress 1d3 หน่วย (สมาธิ)' },
       { id: 'shop_rherb', cat: 'ยา / เรื่องลี้ลับ', name: 'สมุนไพรสีแดง (Red Herb) [สิ้นเปลือง]', cost: 3, kp: 2, desc: 'รักษา Stress 2d3+1 หน่วย (สมาธิ)' },
-      { id: 'shop_adren', cat: 'ยา / เรื่องลี้ลับ', name: 'ยาอะดรีนาลิน (Adrenal Pill) [สิ้นเปลือง]', cost: 2, kp: 1, desc: 'รักษา Stress 2d3 แต่ลด Max Stress -1 ตลอดภารกิจ' },
+      { id: 'shop_adren', cat: 'ยา / เรื่องลี้ลับ', name: 'ยาอะดรีนาลิน (Adrenal Pill) [สิ้นเปลือง]', cost: 2, kp: 1, desc: 'รักษา Stress 2d3 แต่ลด Max Stress -1 ตลอดภารกิจ (ใช้ขณะกดดันได้)' },
       { id: 'shop_ymir', cat: 'ยา / เรื่องลี้ลับ', name: 'เมล็ดต้นอิมเมียร์ [สิ้นเปลือง]', cost: 4, kp: 2, desc: 'จ่ายเต๋าพักผ่อน 2 ลูกเพื่อรักษา Injury 1 อย่าง' },
       { id: 'shop_bblood', cat: 'ยา / เรื่องลี้ลับ', name: 'ยาสีเลือดดำ (ชุบชีวิต) [สิ้นเปลือง]', cost: 4, kp: 2, desc: 'ชุบชีวิตผู้ปัดเป่าที่ตายในฉากเดียวกัน (ฟื้นพร้อม 2 Injury)' },
       { id: 'shop_wbody', cat: 'ยา / เรื่องลี้ลับ', name: 'ร่างสีขาว (White Body) [สิ้นเปลือง]', cost: 2, kp: 1, desc: 'ลบล้าง Affliction 1 อย่าง' },
       { id: 'shop_bbody', cat: 'ยา / เรื่องลี้ลับ', name: 'ร่างสีดำ (Black Body) [สิ้นเปลือง]', cost: 3, kp: 1, desc: 'ลด Sin 3d3 แต่ลดเพดาน Sin Overflow ถาวร -1' },
       { id: 'shop_salt', cat: 'ยา / เรื่องลี้ลับ', name: 'เกลือต้องคำสาป [สิ้นเปลือง]', cost: 2, kp: 1, desc: 'โปรยกันมนุษย์เข้าห้องจนกว่า Pressure จะเพิ่ม' },
       { id: 'shop_ambro', cat: 'ยา / เรื่องลี้ลับ', name: 'แอมโบรเซีย (Ambrosia) [สิ้นเปลือง]', cost: 4, kp: 2, desc: '+1 Max และ Current Burst ตลอดภารกิจ' },
+      // อุปกรณ์ภาคสนาม (ครบทั้ง 13 รายการ หน้า 81-82)
       { id: 'shop_phone', cat: 'อุปกรณ์ภาคสนาม', name: 'โทรศัพท์มือถือส่วนตัว', cost: 1, kp: 0, desc: 'สื่อสารส่วนตัว (จ่าย 3 Scrip สำหรับรุ่นต่อเน็ตได้)' },
-      { id: 'shop_cash', cat: 'อุปกรณ์ภาคสนาม', name: 'บัตรเงินสด (Cash Card)', cost: 1, kp: 0, desc: 'เงินใช้จ่ายเบ็ดเตล็ดในโลกมนุษย์' },
-      { id: 'shop_field', cat: 'อุปกรณ์ภาคสนาม', name: 'ชุดอุปกรณ์ภาคสนาม (Field Kit)', cost: 4, kp: 1, desc: 'ผ้าคลุมกันฝน, กล้องส่องทางไกล, อาหารยังชีพ, เต็นท์' },
+      { id: 'shop_phone3', cat: 'อุปกรณ์ภาคสนาม', name: 'สมาร์ตโฟนต่ออินเทอร์เน็ตได้', cost: 3, kp: 0, desc: 'โทรศัพท์มือถือส่วนตัวพร้อมฟังก์ชันท่องอินเทอร์เน็ต' },
+      { id: 'shop_cash', cat: 'อุปกรณ์ภาคสนาม', name: 'บัตรเงินสด (Cash Card)', cost: 1, kp: 0, desc: 'เงินใช้จ่ายเบ็ดเตล็ดในโลกมนุษย์ (ซื้อของชิ้นใหญ่ไม่ได้)' },
+      { id: 'shop_clerical', cat: 'อุปกรณ์ภาคสนาม', name: 'ชุดงานเอกสาร (Clerical Kit) [สมาธิ]', cost: 4, kp: 1, desc: 'ปูมบันทึก SEER (2 KP), แว่นตา, ปากกา, แฟ้มบันทึกประวัติท้องถิ่น' },
+      { id: 'shop_cleaner', cat: 'อุปกรณ์ภาคสนาม', name: 'ชุดทำความสะอาด (Cleaner Kit) [สะดุดตา]', cost: 4, kp: 1, desc: 'ชุดหมีกันน้ำ, หน้ากากกันแก๊ส, ถุงมือหนา, ยาแก้พิษ (2 KP)' },
+      { id: 'shop_delinq', cat: 'อุปกรณ์ภาคสนาม', name: 'ชุดอันธพาล (Delinquent Kit)', cost: 3, kp: 1, desc: 'ตลาดมืด: มีดพก, ไฟแช็ก, มีดซ่อนรองเท้าบูท, บุหรี่, กิ๊บติดผม' },
+      { id: 'shop_driver', cat: 'อุปกรณ์ภาคสนาม', name: 'ชุดคนขับรถ (Driver Kit) [สะดุดตา]', cost: 8, kp: 1, desc: 'ถุงมือขับรถและเข้าถึงรถยนต์นั่งได้ 4 คน (ทนทาน 4 ขีด; พังหัก 2 Scrip)' },
+      { id: 'shop_field', cat: 'อุปกรณ์ภาคสนาม', name: 'ชุดอุปกรณ์ภาคสนาม (Field Kit) [สะดุดตา]', cost: 4, kp: 1, desc: 'สมุดกันน้ำ, ผ้าคลุมกันฝน, รองเท้าบูท, อาหารยังชีพ, เต็นท์ (3 KP), กล้องส่อง' },
+      { id: 'shop_junk', cat: 'อุปกรณ์ภาคสนาม', name: 'ชุดอุปกรณ์ขยะ (Junk Kit) [สะดุดตา]', cost: 3, kp: 1, desc: 'สายไฟ, ไขควง, เทปกาว, ซีแคลมป์, ชะแลง, กล่องเครื่องมือ' },
       { id: 'shop_mon', cat: 'อุปกรณ์ภาคสนาม', name: 'ชุดผู้เฝ้าระวัง (Monitor Kit)', cost: 4, kp: 1, desc: 'วิทยุสื่อสาร, ไฟฉายหนัก, กระบองไฟฟ้า, ระเบิดแสง (2 KP)' },
-      { id: 'shop_morgue', cat: 'อุปกรณ์ภาคสนาม', name: 'ชุดห้องเก็บศพ (Morgue Kit)', cost: 4, kp: 1, desc: 'แว่นขยาย, มีดผ่าตัด, ยาแก้พิษ, หน้ากากช่วยหายใจ' },
-      { id: 'shop_driver', cat: 'อุปกรณ์ภาคสนาม', name: 'ชุดคนขับรถ (Driver Kit)', cost: 8, kp: 1, desc: 'เข้าถึงรถยนต์นั่งได้ 4 คน (ทนทาน 4 ขีด)' },
+      { id: 'shop_morgue', cat: 'อุปกรณ์ภาคสนาม', name: 'ชุดห้องเก็บศพ (Morgue Kit) [สมาธิ]', cost: 4, kp: 1, desc: 'แหนบ, แว่นขยาย, มีดผ่าตัด, อุปกรณ์เก็บตัวอย่าง, ยาแก้พิษ, หน้ากาก' },
+      { id: 'shop_porter', cat: 'อุปกรณ์ภาคสนาม', name: 'ชุดลูกหาบ (Porter Kit) [สะดุดตา]', cost: 4, kp: 1, desc: 'เป้ทนทาน, บันไดพับ, หมุดตอกหิน, ขวานน้ำแข็ง, เชือก 30 ฟุต, ไฟฉาย' },
+      { id: 'shop_study', cat: 'อุปกรณ์ภาคสนาม', name: 'ชุดการเรียน (Study Kit)', cost: 3, kp: 1, desc: 'พจนานุกรมอิเล็กทรอนิกส์, คู่มือแปล, แผนที่ท้องถิ่น, หนังสือเรียน (2 KP)' },
+      { id: 'shop_warden', cat: 'อุปกรณ์ภาคสนาม', name: 'ชุดผู้คุม TEMERITY (Warden Kit)', cost: 3, kp: 1, desc: 'คัมภีร์ศักดิ์สิทธิ์ (2 KP), ลูกประคำ, กริชใหญ่, ยาพิษฆ่าตัวตาย, กระถางธูป' },
+      // สวัสดิการ CASTLE (ครบทั้ง 8 รายการ หน้า 80)
       { id: 'shop_indulg', cat: 'สวัสดิการ CASTLE', name: 'สิ่งล่อใจที่ได้รับอนุมัติ [สิ้นเปลือง]', cost: 1, kp: 0, desc: 'บุหรี่/กาแฟ/ขนม: ทอยเต๋าพักผ่อนเพิ่ม 1 ลูก' },
       { id: 'shop_meal', cat: 'สวัสดิการ CASTLE', name: 'แผนอาหารระดับ B (+1 Max KP)', cost: 4, kp: 0, special: 'maxKp', desc: 'เพิ่มแต้มอุปกรณ์สูงสุด +1 ถาวร' },
-      { id: 'shop_room', cat: 'สวัสดิการ CASTLE', name: 'ห้องส่วนตัว (CAT 3+ / +1 Max Stress)', cost: 8, kp: 0, desc: 'สิทธิพิเศษห้องพักส่วนตัว' }
+      { id: 'shop_living', cat: 'สวัสดิการ CASTLE', name: 'ขยายที่พักอาศัย (Living Quarters)', cost: 6, kp: 0, desc: 'มุมครัว+หน้าต่าง: รับผลพักผ่อน 1 ครั้งโดยไม่เสียเวลา 1 ชม. ระหว่างภารกิจ' },
+      { id: 'shop_groom', cat: 'สวัสดิการ CASTLE', name: 'ผ่อนปรนการแต่งกาย/ทรงผม (+2 Sin Cap)', cost: 6, kp: 0, special: 'sinCap2', desc: 'เพิ่มขีดจำกัด Sin Overflow +2 ถาวร' },
+      { id: 'shop_room', cat: 'สวัสดิการ CASTLE', name: 'ห้องส่วนตัว (CAT 3+ / +1 Max Stress)', cost: 8, kp: 0, special: 'maxStress1', desc: 'เพิ่ม Max Stress สูงสุด +1 ถาวร' },
+      { id: 'shop_visit', cat: 'สวัสดิการ CASTLE', name: 'สิทธิ์เยี่ยมเยียนครอบครัว (+1 Max Injury)', cost: 12, kp: 0, special: 'maxInj1', desc: 'ลางานเยี่ยมครอบครัวภายใต้การดูแล (+1 Max Injury ถาวร)' },
+      { id: 'shop_leave', cat: 'สวัสดิการ CASTLE', name: 'การลางานประจำปี (+1 Str / +1 KP / +1 Sin Cap)', cost: 15, kp: 0, special: 'leaveAll', desc: 'วันหยุด 1 สัปดาห์/ปี เพิ่ม +1 Max Stress, +1 Max KP และ +1 Sin Cap ถาวร' },
+      { id: 'shop_silver', cat: 'สวัสดิการ CASTLE', name: 'เหรียญเงิน (Pieces of Silver — เกษียณ)', cost: 44, kp: 0, desc: 'ได้รับอนุญาตให้เกษียณจากการเป็นผู้ปัดเป่า ไปทำงานสายธุรการใน CAIN ตลอดชีวิต' },
+      // สุนทรียภาพ / เสื้อผ้า (ครบทั้ง 8 ชุด หน้า 79)
+      { id: 'shop_aes_0', cat: 'สุนทรียภาพ (เสื้อผ้า)', name: 'เครื่องแบบบริการ (Service Uniform)', cost: 0, kp: 0, desc: 'ชุดแจกฟรีมาตรฐาน รองเท้ารีไซเคิล ไม่พอดีตัว' },
+      { id: 'shop_aes_1', cat: 'สุนทรียภาพ (เสื้อผ้า)', name: 'เครื่องแบบแจกจ่ายตัดพอดีตัว (Issue Uniform)', cost: 1, kp: 0, desc: 'เสื้อคลุมนักบวชวัสดุชั้นดี สวมสบาย พร้อมผ้าคลุมหน้าเลือกใส่ได้' },
+      { id: 'shop_aes_2', cat: 'สุนทรียภาพ (เสื้อผ้า)', name: 'รองเท้าสวมสบาย (Comfortable Shoes)', cost: 1, kp: 0, desc: 'รองเท้าปรับขนาดพอดีเท้า' },
+      { id: 'shop_aes_3', cat: 'สุนทรียภาพ (เสื้อผ้า)', name: 'ชุดสูทสั่งตัด (Suit — CAT 2+)', cost: 3, kp: 0, desc: 'ชุดสูทสั่งตัดคุณภาพสูง' },
+      { id: 'shop_aes_4', cat: 'สุนทรียภาพ (เสื้อผ้า)', name: 'เครื่องแบบเต็มยศ (Dress Uniform — CAT 3+)', cost: 3, kp: 0, desc: 'เครื่องแบบพิธีการพร้อมผ้าคลุมครึ่งตัว' },
+      { id: 'shop_aes_5', cat: 'สุนทรียภาพ (เสื้อผ้า)', name: 'ชุดลำลองนอกเวลา (Casual Wear — CAT 3+)', cost: 4, kp: 0, desc: 'ห้ามใส่ปฏิบัติภารกิจอย่างเด็ดขาด' },
+      { id: 'shop_aes_6', cat: 'สุนทรียภาพ (เสื้อผ้า)', name: 'เสื้อโค้ทกันหนาว "เวลล์" (CAT 4+)', cost: 4, kp: 0, desc: 'สวมทับเครื่องแบบ ทนสภาพอากาศ คุณภาพสูงสุด' },
+      { id: 'shop_aes_7', cat: 'สุนทรียภาพ (เสื้อผ้า)', name: 'ชุดทางการ (Formalwear — CAT 2+) [สะดุดตา]', cost: 6, kp: 0, desc: 'ชุดงานกาล่าพร้อมสิทธิ์สวมเครื่องประดับ' }
+    ];
+
+    /* =====================================================================
+     * 3C. SPECIAL RANDOM TABLES & OTHER OPPONENTS (pp. 19, 58, 64, 76, 146-153)
+     * ===================================================================== */
+    const RESONANCE_TABLE = {
+      11: 'โทรศัพท์ (Phones)', 12: 'ไฟ / หลอดไฟ (Lights)', 13: 'มีด (Knives)',
+      14: 'กุญแจ (Keys)', 15: 'หนังสือ (Books)', 16: 'ไม้เบสบอล (Baseball Bats)',
+      21: 'ลูกบอล (Balls)', 22: 'ปืน (Guns)', 23: 'แก้วน้ำ (Mugs)',
+      24: 'คอมพิวเตอร์ (Computers)', 25: 'รองเท้า (Shoes)', 26: 'เครื่องมือไฟฟ้า (Power Tools)',
+      31: 'เชือก (Ropes)', 32: 'ค้อน (Hammers)', 33: 'รถยนต์ (Cars)',
+      34: 'ประตู (Doors)', 35: 'กระเป๋า (Bags)', 36: 'ถุงมือ (Gloves)'
+    };
+
+    const TEMPORAL_INSTABILITY_TABLE = [
+      '1. เพิ่มวาระถาวร: "พิสูจน์ว่าคุณคือตัวคุณจริงๆ" (ถ้าได้ซ้ำ = Sin Overflow ทันที!)',
+      '2. อาการบาดเจ็บลึกลับเปิดออก — หมดสติออกจากฉากปัจจุบัน และรับ 1 Injury',
+      '3. หายตัวไปจนกว่าจะ Rest (กลับมาถ้ามีฉากปะทะ) ไร้ความทรงจำ และรับ 2 Stress',
+      '4. พบว่าสวมเสื้อผ้าคนอื่น — ลบอุปกรณ์ที่หยิบมาทั้งหมด แต่ได้ KP ที่ใช้ไปแล้วคืน',
+      '5. ร่างกายเปลี่ยนไป — เลือกทักษะที่มี 1+ ลดเหลือ 0D ตลอดภารกิจนี้',
+      '6. ใบหน้าของคุณดูแตกต่างไปเล็กน้อย (เปลี่ยนแปลงถาวร)'
+    ];
+
+    const ABSENTIA_TABLE = [
+      '1. ตา (Eye) หายไปอย่างหมดจด!',
+      '2. จมูก (Nose) หายไปอย่างหมดจด!',
+      '3. หู (Ear) หายไปอย่างหมดจด!',
+      '4. นิ้วมือ (Finger) หายไปอย่างหมดจด!',
+      '5. นิ้วเท้า (Toe) หายไปอย่างหมดจด!',
+      '6. ไม่มีอะไรหายไป (Nothing) — รอดตัว!'
+    ];
+
+    const CAT_REFERENCE_TABLE = [
+      { cat: '0', label: 'มนุษย์ทั่วไป', people: '1 คน', size: 'เท่ามนุษย์', area: 'ส่วนบุคคล', range: 'สัมผัส', speed: 'มนุษย์ทั่วไป' },
+      { cat: '1 (I)', label: 'IMP', people: '2-3 คน', size: 'เฟอร์นิเจอร์หนัก', area: '2-3 คน', range: 'ห้องเดียวกัน', speed: 'คนวิ่งเร็ว' },
+      { cat: '2 (II)', label: 'GEIST', people: 'กลุ่มเล็ก', size: 'สัตว์ขนาดใหญ่', area: 'ทั้งห้อง', range: 'ข้ามถนน', speed: 'สัตว์วิ่งเร็ว' },
+      { cat: '3 (III)', label: 'REVENANT', people: 'กลุ่มใหญ่', size: 'ยานพาหนะ', area: '2-3 ห้อง', range: '1 ช่วงตึก', speed: 'รถยนต์' },
+      { cat: '4 (IV)', label: 'WRAITH', people: 'ฝูงชน', size: 'รถบรรทุกใหญ่', area: 'ทั้งอาคาร', range: '2-3 ช่วงตึก', speed: 'รถไฟ' },
+      { cat: '5 (V)', label: 'DEMON', people: 'ฝูงชนมหึมา', size: 'อาคาร', area: '1 ช่วงตึก', range: 'อีกฝั่งเมือง', speed: 'รถไฟแม็กเลฟ' },
+      { cat: '6 (VI)', label: 'GOD', people: 'นับพันคน', size: 'อาคารขนาดใหญ่', area: 'ทั้งย่าน', range: 'สุดสายตา', speed: 'เครื่องบินโดยสาร' },
+      { cat: '7 (VII)', label: 'DEMON GOD', people: 'หลายพันคน', size: 'ตึกระฟ้า', area: 'ทั้งเมือง', range: 'พ้นขอบฟ้า', speed: 'เครื่องบินขับไล่' }
+    ];
+
+    const OTHER_OPPONENTS = [
+      { cat: 'มนุษย์ธรรมดา', name: 'Security (รปภ./ตำรวจ)', talisman: 4, desc: 'เดี่ยว 2 / กลุ่ม 4 / ใหญ่ 6 | โจมตี 1:4, 2-3:3, 4+:2 Str | Risk 1-2: Beatdown (แขน/ขาหัก)' },
+      { cat: 'มนุษย์ธรรมดา', name: 'Mercenaries (ทหารรับจ้าง)', talisman: 4, desc: 'เดี่ยว 2 / กลุ่ม 4 | เกราะกันอาวุธเบา+กล้องความร้อน | Risk 1-2: Flechette (2 Str + ต้อง Teamwork เท่านั้น)' },
+      { cat: 'มนุษย์ธรรมดา', name: 'Illuminati (ลัทธิเงา)', talisman: 3, desc: 'เดี่ยว 1 / กลุ่ม 3 / ใหญ่ 5 | Risk 1-2: Sacrifice (ตรึงกับพื้น ยันต์ 3 ขีด, โดน +1 Str)' },
+      { cat: 'บาปเทียม', name: 'Mass Produced Sin (บาปผลิตจำนวนมาก)', talisman: 5, desc: 'CAT 0-4 | เดี่ยว 3 / กลุ่ม 5 / กองทัพ 7 | Type A (ประชิด Hard), B (ล่องหน), C (คุมมนุษย์) | Risk 1-2: Berserk (+1 Str, +1 Sin)' },
+      { cat: 'บาปเทียม', name: 'Imago (อิมาโก้ — ผู้ปัดเป่าคลั่ง)', talisman: 6, desc: 'CAT 1-5 | ยันต์ 6+CAT | โจมตี: 1: 4 Str+1 Sin, 2-3: 3 Str+1 Sin, 4+: 2 Str | Risk 1-2: หลบหนีไปเข้าดักแด้เป็นบาปสมบูรณ์' },
+      { cat: 'Drifter (ผู้พเนจร)', name: 'Pest (สัตว์รบกวนต่างมิติ)', talisman: 2, desc: 'เดี่ยว 2 / กลุ่ม 5 | บิดเบือนแสง/แรงโน้มถ่วง กินกระจก/หิน | ดับไฟ, ดูดออกซิเจน' },
+      { cat: 'Drifter (ผู้พเนจร)', name: 'Poltergeist (โพลเตอร์ไกสท์)', talisman: 3, desc: 'เลียนเสียง/ทำนายอนาคตหลอกๆ | Risk 1-2: Feed (1d6 Str แต่ลด Sin เท่ากัน 1/ฉาก)' },
+      { cat: 'Drifter (ผู้พเนจร)', name: 'Titan (ไททันสูง 40 เมตร)', talisman: 6, desc: 'กันอาวุธปืนเล็ก | Risk 1-2: Swat Insect (2d3 Str; ถ้าบาดเจ็บ = ตายทันที!)' },
+      { cat: 'Drifter (ผู้พเนจร)', name: 'Pale Man (บุรุษสีขาวซีด)', talisman: 5, desc: 'ห้ามจ้องนาน! | Risk=1: Shrieking Rage (+1 ขีดโจมตี & รับขีด +1 ทับซ้อนตลอดไฟต์)' },
+      { cat: 'Drifter (ผู้พเนจร)', name: 'Gatherer (ผู้รวบรวม)', talisman: 5, desc: 'เดี่ยว 2 / กลุ่ม 5 / ฝูง 7 | Risk=1: Kidnap (ยัดลงถุงเนื้อ โคม่า+Injury ถ้าไม่รอดใน 3 รอบ)' },
+      { cat: 'ผู้ผูกมัดนอกคอก', name: 'Binder (Under//Heaven)', talisman: 6, desc: 'CAT 0-6 | ยันต์ 2/4/6+CAT | Risk=1: Psy Clash (แข่งทอย PSYCHE) | Risk 1-2: Fuse หลอมรวม (+2 ขีด, +1 Str, +1 CAT)' }
     ];
 
     const DEFAULT_KIT = [
@@ -2055,28 +2211,37 @@
         cat: 1,
         weaponCat: 0,
         missionsSurvived: 0,
+        // 5 คำถามลับสร้างตัวละคร (หน้า 44)
+        secretQ: { q1: '', q2: 'สมอง (Brain)', q3: '', q4: '', q5: '' },
+        // Dynamic Stat Caps (รองรับสวัสดิการและความสามารถทะลุเพดาน)
+        caps: { maxStressBase: 6, maxInjuries: 3, maxBursts: 3, sinCapBonus: 0, xpCap: 4, painkiller: false },
         skills,
-        stress: 0,
-        injuries: 0,
-        hooks: [],
-        afflictions: [],
-        pathos: 0,
-        psycheBursts: 3,
-        sin: 0,
-        sinCrossedOut: 0,
-        sinMarks: [],
-        agenda: 'BEAST',
-        agendaNotes: '',
-        blasphemy: 'TENSION',
-        blasphemyNotes: 'BLAST (พื้นฐาน): ใช้ 1 Burst + ทอย PSYCHE เพื่อโจมตีด้วยพลังจิตระดับ CAT',
-        xp: 0,
-        advances: 0,
-        scrip: 0,
-        maxKitPoints: 5,
-        kitPoints: 5,
-        kitItems: JSON.parse(JSON.stringify(DEFAULT_KIT)),
-        updatedAt: Date.now()
+    function normalizeSheet(raw, roomCode, playerId, name) {
+      const base = createDefaultExorcist(roomCode, playerId, name);
+      return {
+        ...base,
+        ...raw,
+        secretQ: { ...base.secretQ, ...(raw.secretQ || {}) },
+        caps: { ...base.caps, ...(raw.caps || {}) },
+        skills: { ...base.skills, ...(raw.skills || {}) },
+        hooks: Array.isArray(raw.hooks) ? raw.hooks : (raw.hooks ? Object.values(raw.hooks) : []),
+        afflictions: Array.isArray(raw.afflictions) ? raw.afflictions : (raw.afflictions ? Object.values(raw.afflictions) : []),
+        sinMarks: Array.isArray(raw.sinMarks) ? raw.sinMarks : (raw.sinMarks ? Object.values(raw.sinMarks) : []),
+        kitItems: Array.isArray(raw.kitItems) ? raw.kitItems : (raw.kitItems ? Object.values(raw.kitItems) : base.kitItems),
       };
+    }
+
+    function getSheetStats(p) {
+      const caps = p?.caps || { maxStressBase: 6, maxInjuries: 3, maxBursts: 3, sinCapBonus: 0, xpCap: 4, painkiller: false };
+      const injuries = Number(p?.injuries || 0);
+      const maxInjuries = Math.max(1, Number(caps.maxInjuries || 3));
+      const maxStressBase = Math.max(1, Number(caps.maxStressBase || 6));
+      const maxStress = caps.painkiller ? maxStressBase : Math.max(1, maxStressBase - injuries);
+      const maxBursts = Math.max(1, Number(caps.maxBursts || 3));
+      const sinCrossed = Math.max(0, Math.min(10, Number(p?.sinCrossedOut || 0)));
+      const sinCap = Math.max(0, 10 + Number(caps.sinCapBonus || 0) - sinCrossed);
+      const xpCap = Math.max(4, Number(caps.xpCap || 4));
+      return { maxStressBase, maxStress, maxInjuries, maxBursts, sinCrossed, sinCap, xpCap, painkiller: Boolean(caps.painkiller) };
     }
 
     function enterWorkspace() {
@@ -2201,7 +2366,7 @@
       const tension = Number(r.tension || 0);
       const pressure = Number(r.pressure || 0);
       const cat = Number(sin.cat || 1);
-      const execMax = 6 + pressure + cat;
+      const execMax = 7 + pressure + cat;
       const execSlashes = Math.min(Number(r.executionSlashes || 0), execMax);
 
       // Header View
@@ -2545,7 +2710,7 @@
       if (!state.roomData) return;
       const roll = Math.ceil(Math.random() * 3);
       const r = state.roomData;
-      const execMax = 6 + Number(r.pressure || 0) + Number(r.sin?.cat || 1);
+      const execMax = 7 + Number(r.pressure || 0) + Number(r.sin?.cat || 1);
       const nextExec = Math.min(execMax, Number(r.executionSlashes || 0) + roll);
       const updatedTraumas = (r.traumas || []).map(item =>
         item.id === tr.id ? { ...item, used: true } : item
@@ -2623,10 +2788,9 @@
       wrap.innerHTML = '';
       const cf = state.roomData?.conflict || { active: false, acted: {} };
       state.players.forEach(p => {
-        const maxStress = Math.max(1, 6 - Number(p.injuries || 0));
-        const sinCap = Math.max(0, 10 - Number(p.sinCrossedOut || 0));
-        const isOverflow = Number(p.sin || 0) > sinCap;
-        const isBrink = Number(p.injuries || 0) >= 3;
+        const st = getSheetStats(p);
+        const isOverflow = Number(p.sin || 0) > st.sinCap;
+        const isBrink = Number(p.injuries || 0) >= st.maxInjuries;
         const hasActed = Boolean(cf.acted && cf.acted[p.playerId]);
 
         const card = document.createElement('div');
@@ -2646,10 +2810,10 @@
             <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-800 shrink-0">CAT ${p.cat || 1}</span>
           </div>
           <div class="grid grid-cols-3 gap-1 font-mono text-[10px] text-zinc-400">
-            <div>STR: <strong class="text-red-400">${p.stress || 0}/${maxStress}</strong></div>
-            <div>INJ: <strong class="${isBrink ? 'text-red-400' : 'text-zinc-200'}">${p.injuries || 0}/3</strong></div>
-            <div>BRST: <strong class="text-purple-300">${p.psycheBursts ?? 3}</strong></div>
-            <div>SIN: <strong class="${isOverflow ? 'text-red-400' : 'text-amber-300'}">${p.sin || 0}/${sinCap}</strong></div>
+            <div>STR: <strong class="text-red-400">${p.stress || 0}/${st.maxStress}</strong></div>
+            <div>INJ: <strong class="${isBrink ? 'text-red-400' : 'text-zinc-200'}">${p.injuries || 0}/${st.maxInjuries}</strong></div>
+            <div>BRST: <strong class="text-purple-300">${p.psycheBursts ?? st.maxBursts}/${st.maxBursts}</strong></div>
+            <div>SIN: <strong class="${isOverflow ? 'text-red-400' : 'text-amber-300'}">${p.sin || 0}/${st.sinCap}</strong></div>
             <div>PTH: <strong class="text-purple-400">${p.pathos || 0}/3</strong></div>
             <div>SCR: <strong class="text-amber-200">${p.scrip || 0}</strong></div>
           </div>
@@ -2680,22 +2844,25 @@
     }
 
     function openAdminPlayerInspector(p) {
-      const maxStress = Math.max(1, 6 - Number(p.injuries || 0));
-      const sinCap = Math.max(0, 10 - Number(p.sinCrossedOut || 0));
+      const st = getSheetStats(p);
+      const maxStress = st.maxStress;
+      const sinCap = st.sinCap;
       const agName = AGENDAS[p.agenda]?.name || p.agenda || '-';
       const blName = BLASPHEMIES[p.blasphemy]?.name || p.blasphemy || '-';
+      const sq = p.secretQ || {};
       openModal({
         title: `ADMIN INSPECTOR // ${p.name} (${p.xid || 'EXORCIST'})`,
         bodyHtml: `
-          <div class="space-y-3 text-xs">
+          <div class="space-y-3 text-xs max-h-[68vh] overflow-y-auto pr-1">
             <div class="grid grid-cols-3 gap-2 font-mono bg-zinc-950 border border-zinc-800 rounded-lg p-2.5 text-center">
               <div>STRESS<br><strong class="text-red-400 text-sm">${p.stress || 0}/${maxStress}</strong></div>
-              <div>INJURY<br><strong class="text-red-300 text-sm">${p.injuries || 0}/3</strong></div>
+              <div>INJURY<br><strong class="text-red-300 text-sm">${p.injuries || 0}/${st.maxInjuries}</strong></div>
               <div>SIN<br><strong class="text-amber-300 text-sm">${p.sin || 0}/${sinCap}</strong></div>
             </div>
             <div class="bg-zinc-950 border border-zinc-800 rounded-lg p-2.5 space-y-1">
               <div><span class="text-zinc-500 font-mono">AGENDA:</span> <span class="text-purple-300 font-bold">${escapeHtml(agName)}</span></div>
               <div><span class="text-zinc-500 font-mono">BLASPHEMY:</span> <span class="text-purple-300 font-bold">${escapeHtml(blName)}</span></div>
+              <div><span class="text-zinc-500 font-mono">SIN-SEED:</span> <span class="text-zinc-200">${escapeHtml(sq.q2 || 'สมอง')}</span> | <span class="text-zinc-500 font-mono">ความลับ:</span> ${escapeHtml(sq.q3 || '-')}</div>
               <div><span class="text-zinc-500 font-mono">HOOKS:</span> ${(p.hooks || []).map(h => `${escapeHtml(h.name)}(${h.slashes||0}/3)`).join(', ') || 'ไม่มี'}</div>
               <div><span class="text-zinc-500 font-mono">AFFLICTIONS:</span> ${(p.afflictions || []).map(escapeHtml).join(', ') || 'ไม่มี'}</div>
               <div><span class="text-zinc-500 font-mono">SIN MARKS:</span> ${(p.sinMarks || []).map(escapeHtml).join(', ') || 'ไม่มี'}</div>
@@ -2802,7 +2969,7 @@
     }
 
     document.getElementById('btn-skill-minus').onclick = () => { state.dice.skill = Math.max(0, state.dice.skill - 1); updateDicePreview(); };
-    document.getElementById('btn-skill-plus').onclick = () => { state.dice.skill = Math.min(3, state.dice.skill + 1); updateDicePreview(); };
+    document.getElementById('btn-skill-plus').onclick = () => { state.dice.skill = Math.min(4, state.dice.skill + 1); updateDicePreview(); };
     document.getElementById('btn-adv-minus').onclick = () => { state.dice.adv = Math.max(0, state.dice.adv - 1); updateDicePreview(); };
     document.getElementById('btn-adv-plus').onclick = () => { state.dice.adv = Math.min(3, state.dice.adv + 1); updateDicePreview(); };
     document.getElementById('chk-divine-agony').onchange = updateDicePreview;
@@ -2902,7 +3069,23 @@
     };
 
     async function runSinResistanceCheck() {
-      const marks = state.mySheet ? (state.mySheet.sinMarks || []).length : 0;
+      const s = state.mySheet;
+      const crossed = s ? Number(s.sinCrossedOut || 0) : 0;
+      const marks = s ? (s.sinMarks || []).length : 0;
+      // กฎหน้า 30: หากไม่มีช่องบาปเหลือเลย (กากบาทครบ 10 ช่อง) ล้มเหลวอัตโนมัติ!
+      if (crossed >= 10) {
+        SFX.glitch();
+        await pushLog({ title: 'SIN RESISTANCE CHECK — ล้มเหลวอัตโนมัติ!', detail: 'ไม่มีช่อง Sin เหลืออยู่แล้ว (กากบาทครบ 10 ช่อง) — สูญเสียการควบคุมและกลายร่างเป็น IMAGO!' });
+        showToast('ไม่มีช่อง Sin เหลือ — กลายร่างเป็น IMAGO!', 'danger');
+        return;
+      }
+      // กฎหน้า 30: หากยังไม่มี Sin Mark เลย ผ่านอัตโนมัติ!
+      if (marks === 0) {
+        SFX.dice(true);
+        await pushLog({ title: 'SIN RESISTANCE CHECK — ผ่านอัตโนมัติ!', detail: 'ยังไม่มี Sin Mark (0 รอย) — ล้าง Sin ทั้งหมด, รับ 1 Sin Mark และกากบาทช่อง Sin ถาวร 2 ช่อง' });
+        showToast('ต้านทานสำเร็จอัตโนมัติ (0 Sin Marks)!', 'success');
+        return;
+      }
       const die = rollD6();
       const total = die + marks;
       const pass = die === 1 || total <= 6;
@@ -3008,20 +3191,36 @@
       setIfNotFocused('sh-scrip', s.scrip || 0);
       setIfNotFocused('sh-agenda-notes', s.agendaNotes || '');
       setIfNotFocused('sh-blasphemy-notes', s.blasphemyNotes || '');
+      // 5 Secret Questions
+      const sq = s.secretQ || {};
+      setIfNotFocused('sh-q1', sq.q1 || '');
+      document.getElementById('sh-q2').value = sq.q2 || 'สมอง (Brain)';
+      setIfNotFocused('sh-q3', sq.q3 || '');
+      setIfNotFocused('sh-q4', sq.q4 || '');
+      setIfNotFocused('sh-q5', sq.q5 || '');
+      // Stat Caps
+      const st = getSheetStats(s);
+      setIfNotFocused('sh-cap-stress', st.maxStressBase);
+      setIfNotFocused('sh-cap-inj', st.maxInjuries);
+      setIfNotFocused('sh-cap-burst', st.maxBursts);
+      setIfNotFocused('sh-cap-sinbonus', Number(s.caps?.sinCapBonus || 0));
+      setIfNotFocused('sh-cap-xp', st.xpCap);
+      document.getElementById('sh-cap-painkiller').checked = st.painkiller;
+
       document.getElementById('sh-weapon-cat-badge').textContent = `อาวุธประจำกาย: CAT ${s.weaponCat || 0}`;
       const psyche = Math.ceil(Number(s.cat || 1) / 2);
       document.getElementById('sh-psyche-val').textContent = `PSYCHE: ${psyche}D`;
 
-      // Stress & Injuries
+      // Stress & Injuries (Dynamic Caps)
       const injuries = Number(s.injuries || 0);
-      const maxStress = Math.max(1, 6 - injuries);
+      const maxStress = st.maxStress;
       const stress = Math.min(Number(s.stress || 0), maxStress);
       document.getElementById('sh-stress-label').textContent = `${stress}/${maxStress}`;
-      document.getElementById('brink-of-death-alert').classList.toggle('hidden', injuries < 3);
+      document.getElementById('brink-of-death-alert').classList.toggle('hidden', injuries < st.maxInjuries);
 
       const stWrap = document.getElementById('sh-stress-boxes');
       stWrap.innerHTML = '';
-      for (let i = 1; i <= 6; i++) {
+      for (let i = 1; i <= st.maxStressBase; i++) {
         const disabled = i > maxStress;
         const active = !disabled && i <= stress;
         const b = document.createElement('button');
@@ -3041,10 +3240,11 @@
         stWrap.appendChild(b);
       }
 
-      // Injuries (0-3)
+      // Injuries (Dynamic maxInjuries)
+      document.getElementById('sh-injury-title').textContent = `INJURIES (0-${st.maxInjuries})`;
       const injWrap = document.getElementById('sh-injury-boxes');
       injWrap.innerHTML = '';
-      for (let i = 1; i <= 3; i++) {
+      for (let i = 1; i <= st.maxInjuries; i++) {
         const active = i <= injuries;
         const b = document.createElement('button');
         b.type = 'button';
@@ -3127,13 +3327,12 @@
           saveMySheetNow();
         };
         afWrap.appendChild(tag);
-      });
-
-      // Psyche Bursts (3)
+      // Psyche Bursts (Dynamic maxBursts)
+      document.getElementById('sh-burst-title').textContent = `PSYCHE BURSTS (สูงสุด ${st.maxBursts})`;
       const brWrap = document.getElementById('sh-burst-boxes');
       brWrap.innerHTML = '';
-      const bursts = Number(s.psycheBursts ?? 3);
-      for (let i = 1; i <= 3; i++) {
+      const bursts = Math.min(st.maxBursts, Number(s.psycheBursts ?? st.maxBursts));
+      for (let i = 1; i <= st.maxBursts; i++) {
         const active = i <= bursts;
         const b = document.createElement('button');
         b.type = 'button';
@@ -3148,17 +3347,18 @@
         brWrap.appendChild(b);
       }
 
-      // Sin Meter (10 boxes, crossed out from right)
+      // Sin Meter (Dynamic cap = 10 + sinCapBonus - sinCrossedOut)
       const sin = Number(s.sin || 0);
-      const crossed = Math.max(0, Math.min(10, Number(s.sinCrossedOut || 0)));
-      const activeCap = 10 - crossed;
+      const crossed = st.sinCrossed;
+      const totalSlots = 10 + Number(s.caps?.sinCapBonus || 0);
+      const activeCap = st.sinCap;
       document.getElementById('sh-sin-label').textContent = `${sin}/${activeCap}`;
       document.getElementById('sh-sin-crossed-count').textContent = crossed;
       document.getElementById('sin-overflow-alert').classList.toggle('hidden', sin <= activeCap);
 
       const sinWrap = document.getElementById('sh-sin-boxes');
       sinWrap.innerHTML = '';
-      for (let i = 1; i <= 10; i++) {
+      for (let i = 1; i <= totalSlots; i++) {
         const isCrossed = i > activeCap;
         const active = !isCrossed && i <= sin;
         const b = document.createElement('button');
@@ -3212,12 +3412,17 @@
         };
         const dots = document.createElement('div');
         dots.className = 'flex items-center gap-1.5';
-        for (let i = 1; i <= 3; i++) {
+        for (let i = 1; i <= 4; i++) {
           const d = document.createElement('button');
           d.type = 'button';
           const act = i <= val;
-          d.className = `w-5 h-5 rounded-full border-2 ${
-            act ? 'border-purple-400 bg-purple-500' : 'border-zinc-700 bg-zinc-900 hover:border-purple-500'
+          const isFourth = i === 4;
+          d.title = isFourth ? 'ระดับ 4D (เฉพาะจาก Sin Mark)' : `ระดับ ${i}D`;
+          d.className = `w-5 h-5 rounded-full border-2 transition ${
+            act && isFourth ? 'border-red-400 bg-red-500 shadow shadow-red-900/60' :
+            act ? 'border-purple-400 bg-purple-500' :
+            isFourth ? 'border-zinc-800 bg-zinc-950 hover:border-red-500' :
+            'border-zinc-700 bg-zinc-900 hover:border-purple-500'
           }`;
           d.onclick = () => {
             s.skills[sk.key] = act && i === val ? i - 1 : i;
@@ -3312,12 +3517,12 @@
         };
         blPick.appendChild(card);
       });
-
-      // XP (4)
+      // XP (Dynamic xpCap: default 4, +1 per extra Blasphemy)
+      document.getElementById('sh-xp-title').textContent = `EXPERIENCE (${st.xpCap} XP = 1 ADV)`;
       const xpWrap = document.getElementById('sh-xp-boxes');
       xpWrap.innerHTML = '';
       const xp = Number(s.xp || 0);
-      for (let i = 1; i <= 4; i++) {
+      for (let i = 1; i <= st.xpCap; i++) {
         const act = i <= xp;
         const b = document.createElement('button');
         b.type = 'button';
@@ -3397,30 +3602,30 @@
     bindSheetInput('sh-blasphemy', 'blasphemy');
     bindSheetInput('sh-blasphemy-notes', 'blasphemyNotes');
 
-    document.getElementById('btn-roll-psyche-skill').onclick = () => {
-      if (!state.mySheet) return;
-      const psyche = Math.ceil(Number(state.mySheet.cat || 1) / 2);
-      state.dice.skill = psyche;
-      document.getElementById('dice-action-label').value = `พลังจิต (PSYCHE)`;
-      updateDicePreview();
-      showToast(`ส่ง PSYCHE (${psyche}D) เข้าตัวทอยเต๋าแล้ว`, 'info');
-    };
+    // 5 Secret Questions bindings
+    ['q1', 'q2', 'q3', 'q4', 'q5'].forEach(qk => {
+      document.getElementById('sh-' + qk).addEventListener('input', (e) => {
+        if (!state.mySheet) return;
+        state.mySheet.secretQ = { ...(state.mySheet.secretQ || {}), [qk]: e.target.value };
+        scheduleSaveMySheet();
+      });
+    });
 
-    document.getElementById('btn-spend-burst').onclick = async () => {
-      if (!state.mySheet) return;
-      if ((state.mySheet.psycheBursts || 0) <= 0) {
-        showToast('Psyche Burst หมดแล้ว! ใช้ปุ่ม "ฝืนใช้พลัง (+1d3 Sin)" แทนได้', 'danger');
-        return;
-      }
-      state.mySheet.psycheBursts -= 1;
-      await saveMySheetNow();
-      await pushLog({ title: 'ใช้ PSYCHE BURST (-1)', detail: `เหลือ ${state.mySheet.psycheBursts}/3 Burst` });
+    // Dynamic Stat Caps bindings
+    const bindCap = (id, key, isBool = false) => {
+      document.getElementById(id).addEventListener(isBool ? 'change' : 'input', (e) => {
+        if (!state.mySheet) return;
+        const val = isBool ? e.target.checked : Number(e.target.value || 0);
+        state.mySheet.caps = { ...(state.mySheet.caps || {}), [key]: val };
+        scheduleSaveMySheet();
+      });
     };
-
-    document.getElementById('btn-push-sin').onclick = async () => {
-      if (!state.mySheet) return;
-      const gain = Math.ceil(Math.random() * 3);
-      state.mySheet.sin = Number(state.mySheet.sin || 0) + gain;
+    bindCap('sh-cap-stress', 'maxStressBase');
+    bindCap('sh-cap-inj', 'maxInjuries');
+    bindCap('sh-cap-burst', 'maxBursts');
+    bindCap('sh-cap-sinbonus', 'sinCapBonus');
+    bindCap('sh-cap-xp', 'xpCap');
+    bindCap('sh-cap-painkiller', 'painkiller', true);
       await saveMySheetNow();
       await pushLog({ title: `ฝืนใช้พลังจิต (+${gain} SIN)`, detail: `รับบาปเพิ่ม 1d3 = ${gain} (รวมปัจจุบัน: ${state.mySheet.sin})` });
       showToast(`รับ Sin เพิ่ม +${gain}`, 'danger');
@@ -3556,17 +3761,18 @@
             label: 'รับ XP & แปลง Advance',
             className: 'px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-mono font-bold text-white',
             onClick: async () => {
+              const st = getSheetStats(state.mySheet);
               const gained = document.querySelectorAll('.xp-chk:checked').length;
               const totalXp = Number(state.mySheet.xp || 0) + gained;
-              const newAdv = Math.floor(totalXp / 4);
-              const remXp = totalXp % 4;
+              const newAdv = Math.floor(totalXp / st.xpCap);
+              const remXp = totalXp % st.xpCap;
               state.mySheet.xp = remXp;
               state.mySheet.advances = Number(state.mySheet.advances || 0) + newAdv;
               state.mySheet.pathos = 0;
               await saveMySheetNow();
               await pushLog({
                 title: `END OF SESSION (+${gained} XP)`,
-                detail: `ได้รับ ${gained} XP${newAdv > 0 ? ` → แปลงเป็น +${newAdv} Advance!` : ''} (เหลือ ${remXp}/4 XP, รีเซ็ต Pathos)`
+                detail: `ได้รับ ${gained} XP${newAdv > 0 ? ` → แปลงเป็น +${newAdv} Advance!` : ''} (เหลือ ${remXp}/${st.xpCap} XP, รีเซ็ต Pathos)`
               });
               SFX.dice(true);
               showToast(`ได้รับ +${gained} XP${newAdv > 0 ? ` (+${newAdv} Advance!)` : ''}`, 'success');
@@ -3576,49 +3782,76 @@
       });
     };
 
-    // CASTLE Shop Modal
-    document.getElementById('btn-castle-shop').onclick = () => {
+    // CASTLE Shop Modal (with Category Filters & All Book Items)
+    function openCastleShopModal(activeCat = 'ทั้งหมด') {
       if (!state.mySheet) return;
       const scrip = Number(state.mySheet.scrip || 0);
       const wpnCat = Number(state.mySheet.weaponCat || 0);
+      const categories = ['ทั้งหมด', 'อาวุธประจำกาย', 'ยา / เรื่องลี้ลับ', 'อุปกรณ์ภาคสนาม', 'สวัสดิการ CASTLE', 'สุนทรียภาพ (เสื้อผ้า)'];
+      const filtered = activeCat === 'ทั้งหมด' ? CASTLE_SHOP_ITEMS : CASTLE_SHOP_ITEMS.filter(i => i.cat === activeCat);
+
       openModal({
         title: `🛒 ร้านค้า CASTLE (เงินตราของคุณ: ${scrip} Scrip)`,
         bodyHtml: `
-          <div class="space-y-2 max-h-[60vh] overflow-y-auto pr-1 text-xs">
-            ${CASTLE_SHOP_ITEMS.map(item => {
-              const disabled = scrip < item.cost || (item.special === 'upgradeWeapon' && wpnCat >= 3);
-              return `
-                <div class="flex items-center justify-between gap-2 bg-zinc-950 border border-zinc-800 rounded-lg p-2.5">
-                  <div>
-                    <div class="font-mono text-[9px] text-purple-400 uppercase">${escapeHtml(item.cat)}</div>
-                    <div class="font-bold text-zinc-100">${escapeHtml(item.name)} <span class="text-zinc-500 font-mono">(${item.kp} KP)</span></div>
-                    <div class="text-[11px] text-zinc-400">${escapeHtml(item.desc)}</div>
+          <div class="space-y-3 text-xs">
+            <div class="flex flex-wrap gap-1">
+              ${categories.map(c => `
+                <button type="button" data-shop-cat="${escapeHtml(c)}" class="btn-shop-cat font-mono text-[10px] px-2 py-1 rounded-lg border transition ${
+                  c === activeCat ? 'bg-purple-700 border-purple-500 text-white font-bold' : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-white'
+                }">${escapeHtml(c)}</button>
+              `).join('')}
+            </div>
+            <div class="space-y-2 max-h-[54vh] overflow-y-auto pr-1">
+              ${filtered.map(item => {
+                const disabled = scrip < item.cost || (item.special === 'upgradeWeapon' && wpnCat >= 3);
+                return `
+                  <div class="flex items-center justify-between gap-2 bg-zinc-950 border border-zinc-800 rounded-lg p-2.5">
+                    <div>
+                      <div class="font-mono text-[9px] text-purple-400 uppercase">${escapeHtml(item.cat)}</div>
+                      <div class="font-bold text-zinc-100">${escapeHtml(item.name)} <span class="text-zinc-500 font-mono">(${item.kp} KP)</span></div>
+                      <div class="text-[11px] text-zinc-400">${escapeHtml(item.desc)}</div>
+                    </div>
+                    <button type="button" data-shop-id="${item.id}" ${disabled ? 'disabled' : ''}
+                      class="btn-buy-item shrink-0 font-mono text-[11px] px-3 py-1.5 rounded-lg font-bold transition ${
+                        disabled ? 'bg-zinc-900 text-zinc-600 cursor-not-allowed' : 'bg-amber-600 hover:bg-amber-500 text-white'
+                      }">
+                      ${item.cost} SCR
+                    </button>
                   </div>
-                  <button type="button" data-shop-id="${item.id}" ${disabled ? 'disabled' : ''}
-                    class="btn-buy-item shrink-0 font-mono text-[11px] px-3 py-1.5 rounded-lg font-bold transition ${
-                      disabled ? 'bg-zinc-900 text-zinc-600 cursor-not-allowed' : 'bg-amber-600 hover:bg-amber-500 text-white'
-                    }">
-                    ${item.cost} SCR
-                  </button>
-                </div>
-              `;
-            }).join('')}
+                `;
+              }).join('')}
+            </div>
           </div>
         `,
         actions: [{ label: 'ปิดร้านค้า' }]
       });
 
       setTimeout(() => {
+        document.querySelectorAll('.btn-shop-cat').forEach(btn => {
+          btn.onclick = () => openCastleShopModal(btn.dataset.shopCat);
+        });
         document.querySelectorAll('.btn-buy-item').forEach(btn => {
           btn.onclick = async () => {
             const item = CASTLE_SHOP_ITEMS.find(x => x.id === btn.dataset.shopId);
             if (!item || !state.mySheet) return;
             if (Number(state.mySheet.scrip || 0) < item.cost) return;
             state.mySheet.scrip = Number(state.mySheet.scrip || 0) - item.cost;
+            state.mySheet.caps = state.mySheet.caps || { maxStressBase: 6, maxInjuries: 3, maxBursts: 3, sinCapBonus: 0, xpCap: 4, painkiller: false };
 
             if (item.special === 'upgradeWeapon') {
               state.mySheet.weaponCat = Math.min(3, Number(state.mySheet.weaponCat || 0) + 1);
             } else if (item.special === 'maxKp') {
+              state.mySheet.maxKitPoints = Number(state.mySheet.maxKitPoints || 5) + 1;
+              state.mySheet.kitPoints = Number(state.mySheet.kitPoints || 5) + 1;
+            } else if (item.special === 'sinCap2') {
+              state.mySheet.caps.sinCapBonus = Number(state.mySheet.caps.sinCapBonus || 0) + 2;
+            } else if (item.special === 'maxStress1') {
+              state.mySheet.caps.maxStressBase = Number(state.mySheet.caps.maxStressBase || 6) + 1;
+            } else if (item.special === 'maxInj1') {
+              state.mySheet.caps.maxInjuries = Number(state.mySheet.caps.maxInjuries || 3) + 1;
+            } else if (item.special === 'leaveAll') {
+              state.mySheet.caps.maxStressBase = Number(state.mySheet.caps.maxStressBase || 6) + 1;
+              state.mySheet.caps.sinCapBonus = Number(state.mySheet.caps.sinCapBonus || 0) + 1;
               state.mySheet.maxKitPoints = Number(state.mySheet.maxKitPoints || 5) + 1;
               state.mySheet.kitPoints = Number(state.mySheet.kitPoints || 5) + 1;
             } else {
@@ -3628,9 +3861,94 @@
             await pushLog({ title: `🛒 ซื้อของจาก CASTLE (-${item.cost} Scrip)`, detail: `ซื้อ: ${item.name}` });
             SFX.click();
             showToast(`ซื้อ "${item.name}" เรียบร้อย!`, 'success');
-            closeModal();
+            openCastleShopModal(activeCat);
           };
         });
+      }, 40);
+    }
+    document.getElementById('btn-castle-shop').onclick = () => openCastleShopModal('ทั้งหมด');
+
+    // Reference & Special Random Tables Modal (CAT 0-7, Sympathy Resonance, Flux, Smother)
+    document.getElementById('btn-ref-tables').onclick = () => {
+      openModal({
+        title: '📖 คู่มืออ้างอิง & ตารางสุ่มเฉพาะทาง (CAIN)',
+        bodyHtml: `
+          <div class="space-y-4 text-xs max-h-[65vh] overflow-y-auto pr-1">
+            <div class="space-y-2">
+              <div class="font-mono text-[10px] text-purple-400 uppercase font-bold">🎲 ปุ่มทอยสุ่มตารางเฉพาะสายพลัง (บันทึกเข้า Live Log อัตโนมัติ)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button type="button" id="btn-roll-resonance" class="py-2 px-2.5 rounded-lg bg-purple-950/70 hover:bg-purple-800 border border-purple-700 text-purple-100 font-mono text-[11px] font-bold transition">
+                  Sympathy<br>สุ่ม Resonance (1d3+1d6)
+                </button>
+                <button type="button" id="btn-roll-temporal" class="py-2 px-2.5 rounded-lg bg-sky-950/70 hover:bg-sky-800 border border-sky-700 text-sky-100 font-mono text-[11px] font-bold transition">
+                  Flux<br>ความไม่เสถียรเวลา (1d6)
+                </button>
+                <button type="button" id="btn-roll-absentia" class="py-2 px-2.5 rounded-lg bg-red-950/70 hover:bg-red-800 border border-red-700 text-red-100 font-mono text-[11px] font-bold transition">
+                  Smother<br>ภาวะขาดหาย (1d6)
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="font-mono text-[10px] text-amber-400 uppercase font-bold">ตารางสเกลหมวดหมู่ (CATEGORY 0–7 // หน้า 19)</div>
+              <div class="overflow-x-auto border border-zinc-800 rounded-lg">
+                <table class="w-full text-[10px] text-left border-collapse">
+                  <thead class="bg-zinc-950 font-mono text-zinc-400 border-b border-zinc-800">
+                    <tr>
+                      <th class="p-1.5">CAT</th>
+                      <th class="p-1.5">ผู้คน / ขนาด</th>
+                      <th class="p-1.5">พื้นที่</th>
+                      <th class="p-1.5">ระยะ</th>
+                      <th class="p-1.5">ความเร็ว</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-zinc-800/70 text-zinc-300">
+                    ${CAT_REFERENCE_TABLE.map(r => `
+                      <tr class="hover:bg-zinc-900/60">
+                        <td class="p-1.5 font-mono font-bold text-purple-300 whitespace-nowrap">${r.cat}</td>
+                        <td class="p-1.5">${r.people} / ${r.size}</td>
+                        <td class="p-1.5">${r.area}</td>
+                        <td class="p-1.5">${r.range}</td>
+                        <td class="p-1.5">${r.speed}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+              <div class="text-[10px] text-zinc-500">* เป้าหมายสูงกว่า 3+ CAT = เป็นไปไม่ได้ | ต่ำกว่า 3+ CAT = อาจไม่ต้องทอยเต๋า</div>
+            </div>
+          </div>
+        `,
+        actions: [{ label: 'ปิดหน้าต่าง' }]
+      });
+
+      setTimeout(() => {
+        const bRes = document.getElementById('btn-roll-resonance');
+        if (bRes) bRes.onclick = async () => {
+          const d3 = Math.ceil(Math.random() * 3);
+          const d6 = rollD6();
+          const code = d3 * 10 + d6;
+          const res = RESONANCE_TABLE[code] || 'ไม่พบ';
+          await pushLog({ title: `🎲 SYMPATHY RESONANCE (${code})`, detail: `สั่นพ้องกับวัตถุ: ${res} (+1D เมื่อใช้งาน)` });
+          SFX.dice(true);
+          showToast(`Resonance (${code}): ${res}`, 'success');
+        };
+        const bTmp = document.getElementById('btn-roll-temporal');
+        if (bTmp) bTmp.onclick = async () => {
+          const d = rollD6();
+          const txt = TEMPORAL_INSTABILITY_TABLE[d - 1];
+          await pushLog({ title: `⏳ FLUX TEMPORAL INSTABILITY (1d6 = ${d})`, detail: txt });
+          SFX.glitch();
+          showToast(txt, 'danger');
+        };
+        const bAbs = document.getElementById('btn-roll-absentia');
+        if (bAbs) bAbs.onclick = async () => {
+          const d = rollD6();
+          const txt = ABSENTIA_TABLE[d - 1];
+          await pushLog({ title: `🕳 SMOTHER ABSENTIA (1d6 = ${d})`, detail: txt });
+          SFX.glitch();
+          showToast(txt, 'danger');
+        };
       }, 40);
     };
 
@@ -3708,6 +4026,49 @@
         };
         domWrap.appendChild(label);
       });
+
+      // Render Sin Trace (สมุนประจำบาป)
+      const trInfo = cs.trace;
+      if (trInfo) {
+        document.getElementById('cs-trace-name').textContent = `${trInfo.name} — ยันต์ประหาร: ${trInfo.single} (เดี่ยว) / ${trInfo.group} (กลุ่ม) / ${trInfo.large} (กลุ่มใหญ่)`;
+        document.getElementById('cs-trace-desc').textContent = trInfo.desc;
+        document.getElementById('btn-spawn-trace-single').onclick = async () => {
+          const list = [...(r.customTalismans || []), { id: 'ct_' + Date.now(), name: `${trInfo.name} (เดี่ยว)`, current: 0, max: trInfo.single }];
+          await updateRoomField({ customTalismans: list });
+          showToast(`สร้างยันต์ ${trInfo.name} (${trInfo.single} ขีด) บนกระดานแล้ว`, 'success');
+        };
+        document.getElementById('btn-spawn-trace-group').onclick = async () => {
+          const list = [...(r.customTalismans || []), { id: 'ct_' + Date.now(), name: `${trInfo.name} (กลุ่ม)`, current: 0, max: trInfo.group }];
+          await updateRoomField({ customTalismans: list });
+          showToast(`สร้างยันต์ ${trInfo.name} กลุ่ม (${trInfo.group} ขีด) บนกระดานแล้ว`, 'success');
+        };
+      }
+
+      // Render Other Opponents Compendium (populated once or refreshed cleanly)
+      const oppWrap = document.getElementById('admin-opponents-list');
+      if (oppWrap && oppWrap.children.length === 0) {
+        OTHER_OPPONENTS.forEach(op => {
+          const card = document.createElement('div');
+          card.className = 'bg-zinc-900/80 border border-zinc-800 rounded-lg p-2.5 flex flex-col justify-between gap-1.5';
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-mono text-[9px] text-amber-400 uppercase">${escapeHtml(op.cat)}</div>
+                <div class="font-bold text-zinc-100">${escapeHtml(op.name)}</div>
+              </div>
+              <button type="button" class="btn-spawn-op shrink-0 font-mono text-[10px] px-2 py-0.5 rounded bg-zinc-800 hover:bg-purple-700 text-zinc-200 transition">+ ยันต์ (${op.talisman})</button>
+            </div>
+            <div class="text-[11px] text-zinc-400 leading-snug">${escapeHtml(op.desc)}</div>
+          `;
+          card.querySelector('.btn-spawn-op').onclick = async () => {
+            if (!state.roomData) return;
+            const list = [...(state.roomData.customTalismans || []), { id: 'ct_' + Date.now(), name: op.name, current: 0, max: op.talisman }];
+            await updateRoomField({ customTalismans: list });
+            showToast(`เพิ่มยันต์ "${op.name}" (${op.talisman} ขีด) กลางโต๊ะแล้ว`, 'success');
+          };
+          oppWrap.appendChild(card);
+        });
+      }
 
       const wrap = document.getElementById('admin-traumas-list');
       wrap.innerHTML = '';
@@ -3835,13 +4196,14 @@
     async function runMissionReset(outcome, scripDelta, survived) {
       if (!db || !state.roomCode) return;
       for (const p of state.players) {
+        const st = getSheetStats(p);
         const halfSin = Math.ceil(Number(p.sin || 0) / 2);
         await update(getPlayerRef(state.roomCode, p.playerId), {
           stress: 0,
           injuries: 0,
           hooks: [],
           afflictions: [],
-          psycheBursts: 3,
+          psycheBursts: st.maxBursts,
           kitPoints: Number(p.maxKitPoints || 5),
           sin: halfSin,
           scrip: Number(p.scrip || 0) + scripDelta,
